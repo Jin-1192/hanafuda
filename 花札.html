@@ -1,0 +1,2482 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>花札 - 世界のアソビ大全51風</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+      background-color: #2c1a10;
+      color: #fef3c7;
+      margin: 0;
+      overflow-x: hidden;
+    }
+
+    /* 背景グラデーションアニメーション */
+    .lobby-backdrop {
+      background:
+        radial-gradient(ellipse 90% 60% at 50% 6%, rgba(251, 191, 36, 0.22) 0%, transparent 60%),
+        radial-gradient(ellipse 75% 58% at 12% 88%, rgba(16, 185, 129, 0.20) 0%, transparent 62%),
+        radial-gradient(ellipse 75% 58% at 88% 82%, rgba(225, 29, 72, 0.22) 0%, transparent 62%),
+        radial-gradient(circle at 50% 50%, rgba(120, 53, 15, 0.14) 0%, rgba(8, 4, 3, 0.92) 100%),
+        linear-gradient(135deg, #090504 0%, #1c0f09 24%, #0b241a 52%, #240a12 78%, #070403 100%);
+      background-size: 220% 220%;
+      animation: lobbyBgShift 18s ease-in-out infinite;
+    }
+    @keyframes lobbyBgShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    /* 深いビネット（中央のゲーム卓を際立たせる） */
+    .bg-vignette {
+      background: radial-gradient(ellipse 78% 72% at 50% 50%, transparent 38%, rgba(4, 2, 2, 0.72) 100%);
+    }
+    /* 和風・青海波（せいがいは）透かしパターン */
+    .seigaiha-layer {
+      background-image:
+        radial-gradient(circle at 50% 100%, transparent 22px, rgba(251, 191, 36, 0.11) 23px, rgba(251, 191, 36, 0.11) 24px, transparent 25px),
+        radial-gradient(circle at 50% 100%, transparent 14px, rgba(251, 191, 36, 0.08) 15px, rgba(251, 191, 36, 0.08) 16px, transparent 17px),
+        radial-gradient(circle at 50% 100%, transparent 6px, rgba(251, 191, 36, 0.06) 7px, rgba(251, 191, 36, 0.06) 8px, transparent 9px);
+      background-size: 52px 28px;
+      opacity: 0.82;
+    }
+    /* 金箔の漂う光 */
+    .gold-dust {
+      position: absolute;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(254, 240, 138, 0.95) 0%, rgba(217, 119, 6, 0.35) 55%, transparent 100%);
+      filter: blur(0.4px);
+      animation: goldFloat 9s ease-in-out infinite alternate;
+    }
+    @keyframes goldFloat {
+      0% { transform: translateY(0px) scale(0.9); opacity: 0.35; }
+      100% { transform: translateY(-24px) scale(1.25); opacity: 0.9; }
+    }
+    /* 背景に舞う桜の花びら */
+    .bg-petal {
+      position: absolute;
+      width: 12px;
+      height: 8px;
+      border-radius: 60% 10% 60% 10%;
+      background: linear-gradient(135deg, rgba(252, 231, 243, 0.85), rgba(244, 114, 182, 0.45));
+      box-shadow: 0 0 8px rgba(244, 114, 182, 0.35);
+      animation: petalDrift 14s ease-in-out infinite alternate;
+    }
+    @keyframes petalDrift {
+      0% { transform: translateY(0px) translateX(0px) rotate(var(--rot, 15deg)); opacity: 0.3; }
+      100% { transform: translateY(-28px) translateX(18px) rotate(calc(var(--rot, 15deg) + 45deg)); opacity: 0.8; }
+    }
+    /* 重厚な木目調フレーム（外枠） */
+    .wood-frame {
+      background:
+        repeating-linear-gradient(96deg, rgba(255, 210, 150, 0.05) 0 2px, rgba(0, 0, 0, 0.14) 2px 5px, transparent 5px 14px),
+        linear-gradient(145deg, #744122 0%, #462310 46%, #2a1307 100%);
+      border: 1.5px solid rgba(251, 191, 36, 0.42);
+      box-shadow:
+        0 24px 56px rgba(0, 0, 0, 0.86),
+        0 0 0 2px rgba(20, 9, 4, 0.9),
+        inset 0 2px 3px rgba(255, 224, 178, 0.34),
+        inset 0 -4px 8px rgba(0, 0, 0, 0.72);
+    }
+
+    /* 2層のシルクウェーブ */
+    .wave-a {
+      animation: waveFloatA 14s ease-in-out infinite alternate;
+    }
+    .wave-b {
+      animation: waveFloatB 17s ease-in-out infinite alternate;
+    }
+    @keyframes waveFloatA {
+      0% { transform: translateX(-3%) translateY(0px) rotate(-1deg); }
+      100% { transform: translateX(3%) translateY(-16px) rotate(1.5deg); }
+    }
+    @keyframes waveFloatB {
+      0% { transform: translateX(3%) translateY(0px) rotate(1deg); }
+      100% { transform: translateX(-3%) translateY(14px) rotate(-1.5deg); }
+    }
+
+    /* 深緑のフェルトテーブル（内側マット） */
+    .felt-table {
+      background-color: #155336;
+      background-image:
+        radial-gradient(circle at 50% 45%, rgba(52, 168, 114, 0.34) 0%, rgba(12, 56, 36, 0.94) 76%, rgba(7, 36, 23, 0.99) 100%),
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.018) 0px, rgba(255,255,255,0.018) 2px, transparent 2px, transparent 6px);
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.68);
+    }
+
+    .btn-toy {
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.12s ease;
+    }
+    .btn-toy:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+    .btn-toy:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+    .btn-toy:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* 花札カード本体 */
+    .hana-card {
+      position: relative;
+      width: 58px;
+      height: 92px;
+      border-radius: 7px;
+      border: 2.5px solid #18181b;
+      background: #fef9ef;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(255,255,255,0.4);
+      overflow: hidden;
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, border-color 0.16s ease;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    @media (min-width: 640px) {
+      .hana-card {
+        width: 66px;
+        height: 104px;
+      }
+    }
+    .hana-card.small {
+      width: 34px;
+      height: 54px;
+      border-width: 1.5px;
+      border-radius: 4px;
+      cursor: default;
+    }
+    .hana-card.tiny {
+      width: 26px;
+      height: 41px;
+      border-width: 1.2px;
+      border-radius: 3px;
+      cursor: default;
+    }
+    .hana-card.back {
+      background: linear-gradient(145deg, #991b1b 0%, #450a0a 100%);
+      border-color: #1c1917;
+    }
+    .hana-card.back::after {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border: 1.5px solid rgba(253, 224, 71, 0.45);
+      border-radius: 3px;
+      background: repeating-linear-gradient(45deg, rgba(253,224,71,0.08) 0 4px, transparent 4px 8px);
+    }
+
+    .hana-card.selectable:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 10px 18px rgba(0,0,0,0.55);
+    }
+    .hana-card.selected {
+      transform: translateY(-10px) scale(1.06);
+      border-color: #facc15 !important;
+      box-shadow: 0 0 0 3px #facc15, 0 12px 24px rgba(250, 204, 21, 0.6) !important;
+      z-index: 20;
+    }
+    .hana-card.match-glow {
+      border-color: #38bdf8 !important;
+      box-shadow: 0 0 0 2.5px #38bdf8, 0 0 16px rgba(56, 189, 248, 0.85) !important;
+      animation: matchPulse 1.1s ease-in-out infinite alternate;
+    }
+    @keyframes matchPulse {
+      from { transform: translateY(0px) scale(1); }
+      to { transform: translateY(-4px) scale(1.04); }
+    }
+    .hana-card.can-pair {
+      box-shadow: 0 0 0 2px #fde047, 0 4px 12px rgba(250, 204, 21, 0.45);
+    }
+
+    /* 月バッジ */
+    .month-badge {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      background: rgba(15, 23, 42, 0.82);
+      color: #fde68a;
+      font-size: 9px;
+      font-weight: 900;
+      line-height: 1;
+      padding: 2px 3.5px;
+      border-radius: 3px;
+      z-index: 5;
+      pointer-events: none;
+    }
+    .hana-card.small .month-badge,
+    .hana-card.tiny .month-badge {
+      display: none;
+    }
+
+    /* 役カットイン演出 */
+    .cutin-banner {
+      animation: cutinPop 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes cutinPop {
+      0% { transform: scale(0.7) translateY(16px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .pile-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px;
+      align-items: flex-end;
+    }
+  </style>
+</head>
+<body class="lobby-backdrop min-h-screen flex flex-col items-center justify-center p-2 sm:p-4">
+
+  <!-- 背景シルクウェーブ装飾 -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+    <div class="seigaiha-layer absolute inset-0"></div>
+    <svg class="wave-a absolute -top-20 -left-20 w-[135%] h-72 opacity-35" viewBox="0 0 1200 200" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="silkRed" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#7f1d1d" stop-opacity="0.2"/>
+          <stop offset="45%" stop-color="#be123c" stop-opacity="0.85"/>
+          <stop offset="100%" stop-color="#92400e" stop-opacity="0.25"/>
+        </linearGradient>
+      </defs>
+      <path d="M0,100 C300,190 600,10 900,120 C1050,170 1150,80 1200,100 L1200,0 L0,0 Z" fill="url(#silkRed)"/>
+    </svg>
+    <svg class="wave-b absolute -bottom-20 -right-20 w-[135%] h-72 opacity-35" viewBox="0 0 1200 200" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="silkGold" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#b45309" stop-opacity="0.25"/>
+          <stop offset="50%" stop-color="#d97706" stop-opacity="0.85"/>
+          <stop offset="100%" stop-color="#065f46" stop-opacity="0.25"/>
+        </linearGradient>
+      </defs>
+      <path d="M0,80 C250,0 550,170 850,60 C1020,0 1120,110 1200,90 L1200,200 L0,200 Z" fill="url(#silkGold)"/>
+    </svg>
+    <!-- 舞う桜の花びら -->
+    <span class="bg-petal left-[6%] top-[24%]" style="--rot:-22deg; animation-delay:0s;"></span>
+    <span class="bg-petal right-[7%] top-[18%]" style="--rot:28deg; animation-delay:2.1s;"></span>
+    <span class="bg-petal left-[11%] bottom-[20%]" style="--rot:18deg; animation-delay:1.3s;"></span>
+    <span class="bg-petal right-[9%] bottom-[22%]" style="--rot:-18deg; animation-delay:3s;"></span>
+    <span class="bg-petal left-[18%] top-[14%]" style="--rot:35deg; animation-delay:0.8s;"></span>
+    <span class="bg-petal right-[20%] bottom-[16%]" style="--rot:-30deg; animation-delay:2.4s;"></span>
+    <!-- 金箔の散らし -->
+    <span class="gold-dust w-2.5 h-2.5 left-[10%] top-[18%]" style="animation-delay:0s;"></span>
+    <span class="gold-dust w-2 h-2 left-[24%] top-[74%]" style="animation-delay:1.8s;"></span>
+    <span class="gold-dust w-3 h-3 right-[14%] top-[24%]" style="animation-delay:0.9s;"></span>
+    <span class="gold-dust w-2 h-2 right-[28%] bottom-[20%]" style="animation-delay:2.6s;"></span>
+    <span class="gold-dust w-2.5 h-2.5 left-[52%] top-[10%]" style="animation-delay:3.2s;"></span>
+    <span class="gold-dust w-1.5 h-1.5 left-[38%] bottom-[12%]" style="animation-delay:1.2s;"></span>
+    <span class="gold-dust w-2 h-2 right-[40%] top-[14%]" style="animation-delay:2.1s;"></span>
+    <!-- 深いビネット -->
+    <div class="bg-vignette absolute inset-0"></div>
+  </div>
+
+  <!-- ========== ホーム画面 ========== -->
+  <div id="home-screen" class="relative z-10 w-full max-w-2xl wood-frame rounded-3xl p-4 sm:p-6">
+    <div class="felt-table rounded-2xl p-6 sm:p-8 text-center border border-amber-300/20">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-300/40 text-amber-200 text-xs font-extrabold tracking-widest mb-3">
+        🎴 世界のアソビ大全51風
+      </div>
+      <h1 class="text-4xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-b from-amber-100 via-amber-300 to-amber-500 drop-shadow">
+        花札
+      </h1>
+      <p id="home-subtitle" class="mt-2 text-sm text-emerald-100/90 font-bold">
+        同じ月の札を合わせて役を作ろう！<br class="sm:hidden">「こいこい」で一発逆転を狙える定番勝負。
+      </p>
+
+      <!-- サンプル札飾り -->
+      <div id="home-sample-cards" class="flex justify-center gap-2 sm:gap-3 my-6"></div>
+
+      <!-- 設定（選択したものの下に展開される形式） -->
+      <div class="bg-black/35 rounded-2xl p-4 sm:p-5 border border-amber-300/20 shadow-inner mb-5 text-left space-y-4">
+        <!-- 1. あそぶルール選択（常に表示） -->
+        <div id="home-step-rule" class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div class="text-xs font-extrabold text-amber-200 tracking-wide">① あそぶルール</div>
+            <span class="text-[10px] font-bold text-amber-100/60">クリックで世界観が切替</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="rule-selector">
+            <button data-rule="koikoi" class="opt-btn btn-toy relative overflow-hidden p-3.5 rounded-2xl text-left bg-emerald-950/85 hover:bg-emerald-900/90 border-2 border-emerald-400/40 text-emerald-100 shadow-xl min-h-[108px]">
+              <svg class="absolute -right-2 -bottom-2 w-24 h-24 opacity-90 pointer-events-none" viewBox="0 0 96 96">
+                <circle cx="62" cy="36" r="24" fill="#dc2626" opacity="0.88"/>
+                <circle cx="62" cy="36" r="18" fill="#fef08a" opacity="0.22"/>
+                <path d="M18,88 L46,56 L62,88 Z" fill="#14532d"/>
+                <path d="M40,88 L68,48 L92,88 Z" fill="#166534"/>
+                <circle cx="28" cy="24" r="5" fill="#fbcfe8"/><circle cx="35" cy="20" r="4" fill="#f9a8d4"/>
+                <circle cx="20" cy="40" r="3.5" fill="#fbcfe8"/><circle cx="44" cy="44" r="3" fill="#f9a8d4"/>
+              </svg>
+              <div class="relative z-10 pr-12">
+                <span class="inline-block px-2 py-0.5 rounded-full text-[9px] font-black bg-amber-950/60 text-amber-200 border border-amber-300/40 mb-1">雅・定番</span>
+                <div class="text-lg font-black leading-tight">🎴 こいこい</div>
+                <div class="text-[11px] font-bold opacity-90 mt-1 leading-snug">役ができたら「こいこい」で勝負を続けられる定番ルール</div>
+              </div>
+            </button>
+            <button data-rule="hachihachi" class="opt-btn btn-toy relative overflow-hidden p-3.5 rounded-2xl text-left bg-rose-950/85 hover:bg-rose-900/90 border-2 border-rose-400/40 text-rose-100 shadow-xl min-h-[108px]">
+              <svg class="absolute -right-1 -bottom-2 w-24 h-24 opacity-90 pointer-events-none" viewBox="0 0 96 96">
+                <rect x="34" y="24" width="32" height="50" rx="4" transform="rotate(-12 50 49)" fill="#18181b" stroke="#facc15" stroke-width="2"/>
+                <rect x="46" y="18" width="32" height="50" rx="4" transform="rotate(8 62 43)" fill="#991b1b" stroke="#fef08a" stroke-width="2"/>
+                <circle cx="62" cy="43" r="11" fill="#facc15" stroke="#7f1d1d" stroke-width="1.5"/>
+                <text x="62" y="48" text-anchor="middle" font-size="11" font-weight="900" fill="#7f1d1d">88</text>
+              </svg>
+              <div class="relative z-10 pr-12">
+                <span class="inline-block px-2 py-0.5 rounded-full text-[9px] font-black bg-rose-950/70 text-rose-200 border border-rose-300/40 mb-1">真剣・精算</span>
+                <div class="text-lg font-black leading-tight">🀄 はちはち</div>
+                <div class="text-[11px] font-bold opacity-90 mt-1 leading-snug">全8枚を出し切り、基準88点との差と役ボーナスを精算</div>
+              </div>
+            </button>
+          </div>
+          <!-- 選択中ルール専用の大型ページ内イラスト（選択ボタンの下） -->
+          <div id="rule-hero-art" class="w-full rounded-2xl overflow-hidden border border-amber-300/35 bg-black/35 shadow-xl"></div>
+        </div>
+
+        <!-- 2. 対戦モード選択（ルール選択後に下へ展開） -->
+          <div class="relative z-10 bg-black/35 p-2 rounded-2xl border border-white/10 max-w-2xl mx-auto">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" id="mode-selector">
+              <button data-mode="cpu" class="opt-btn btn-toy relative overflow-hidden px-3 py-2.5 rounded-xl text-left bg-emerald-950/85 hover:bg-emerald-900/90 border border-emerald-400/40 text-emerald-100 shadow-md flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-lg bg-black/30 border border-white/20 flex items-center justify-center text-base shrink-0">🤖</span>
+                <div class="min-w-0">
+                  <div class="text-xs font-black leading-tight">CPU対戦</div>
+                  <div class="text-[10px] font-bold opacity-85 leading-tight mt-0.5">1人でじっくり</div>
+                </div>
+              </button>
+              <button data-mode="passplay" class="opt-btn btn-toy relative overflow-hidden px-3 py-2.5 rounded-xl text-left bg-emerald-950/85 hover:bg-emerald-900/90 border border-emerald-400/40 text-emerald-100 shadow-md flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-lg bg-black/30 border border-white/20 flex items-center justify-center text-base shrink-0">👥</span>
+                <div class="min-w-0">
+                  <div class="text-xs font-black leading-tight">1台交代対戦</div>
+                  <div class="text-[10px] font-bold opacity-85 leading-tight mt-0.5">同じ端末で2人</div>
+                </div>
+              </button>
+              <button data-mode="online" class="opt-btn btn-toy relative overflow-hidden px-3 py-2.5 rounded-xl text-left bg-emerald-950/85 hover:bg-emerald-900/90 border border-emerald-400/40 text-emerald-100 shadow-md flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-lg bg-black/30 border border-white/20 flex items-center justify-center text-base shrink-0">🌐</span>
+                <div class="min-w-0">
+                  <div class="text-xs font-black leading-tight">オンライン対戦</div>
+                  <div class="text-[10px] font-bold opacity-85 leading-tight mt-0.5">通信IDで2人</div>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. 対局設定（月数・CPUのつよさ） -->
+        <div id="home-step-detail" class="relative overflow-hidden pt-3.5 pb-2 px-2 rounded-2xl border-t border-amber-300/15 space-y-3">
+          <!-- ルール×モード連動の周囲装飾イラスト -->
+          <div id="detail-section-art" class="absolute inset-0 pointer-events-none opacity-80"></div>
+          <div class="relative z-10 flex items-center justify-between gap-2">
+            <div class="text-xs font-extrabold text-amber-200/95 tracking-wide">③ 対局設定</div>
+            <div class="flex items-center gap-1.5">
+              <span id="detail-rule-chip" class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[10px] font-black">こいこい</span>
+              <span id="detail-mode-chip" class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[10px] font-black">CPU対戦</span>
+            </div>
+          </div>
+          <div class="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <div class="text-[11px] font-extrabold text-emerald-100/80 mb-1.5">月数（ラウンド）</div>
+              <div class="flex gap-1.5" id="rounds-selector">
+                <button data-rounds="3" class="opt-btn flex-1 py-2 rounded-xl text-xs font-black bg-emerald-950/80 border border-emerald-400/30 text-emerald-100">3ヶ月</button>
+                <button data-rounds="6" class="opt-btn flex-1 py-2 rounded-xl text-xs font-black bg-amber-400 text-slate-950 border border-amber-200">6ヶ月</button>
+                <button data-rounds="12" class="opt-btn flex-1 py-2 rounded-xl text-xs font-black bg-emerald-950/80 border border-emerald-400/30 text-emerald-100">12ヶ月</button>
+              </div>
+            </div>
+            <div id="diff-box">
+              <div class="text-[11px] font-extrabold text-emerald-100/80 mb-1.5">CPUのつよさ</div>
+              <div class="flex gap-1.5" id="diff-selector">
+                <button data-diff="easy" class="opt-btn flex-1 py-2 rounded-xl text-xs font-black bg-emerald-950/80 border border-emerald-400/30 text-emerald-100">ふつう</button>
+                <button data-diff="normal" class="opt-btn flex-1 py-2 rounded-xl text-xs font-black bg-amber-400 text-slate-950 border border-amber-200">つよい</button>
+                <button data-diff="hard" class="opt-btn flex-1 py-2 rounded-xl text-xs font-black bg-emerald-950/80 border border-emerald-400/30 text-emerald-100">達人</button>
+              </div>
+            </div>
+          </div>
+          <!-- モード別ビジュアル案内バナー（CPU対戦 / 1台交代対戦 で大きく変化） -->
+          <div id="mode-visual-banner" class="relative z-10 rounded-2xl p-3 border border-amber-300/30 bg-black/35 flex items-center justify-between gap-3 text-[11px] font-bold text-amber-100 shadow-lg"></div>
+          <!-- オンライン対戦エントリー欄（オンライン選択時のみ表示） -->
+          <div id="online-entry-box" class="hidden relative z-10 rounded-2xl p-3.5 border border-violet-300/40 bg-violet-950/55 space-y-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button type="button" id="btn-online-create" class="btn-toy py-2.5 px-3 rounded-xl bg-gradient-to-r from-violet-400 to-fuchsia-500 text-slate-950 font-black text-xs border border-violet-100 shadow-md">
+                🏠 部屋を立てる（ホスト）
+              </button>
+              <div class="flex gap-1.5">
+                <input id="online-join-id" type="text" maxlength="10" placeholder="接続ID (例: HF-A7K9)" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-black/50 border border-violet-300/40 text-xs font-black text-violet-100 placeholder:text-violet-200/50 outline-none uppercase" />
+                <button type="button" id="btn-online-join" class="btn-toy px-3.5 py-2 rounded-xl bg-sky-400 text-slate-950 font-black text-xs border border-sky-100 shrink-0">
+                  入室
+                </button>
+              </div>
+            </div>
+            <div id="online-entry-status" class="text-[10px] font-bold text-violet-100/85 text-center">
+              部屋を立てるか、ホストから受け取った接続IDを入力して入室してください
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3 justify-center">
+        <button id="btn-start" class="hidden btn-toy px-10 py-3.5 rounded-2xl bg-gradient-to-b from-amber-300 to-amber-500 text-slate-950 font-black text-lg shadow-lg border-2 border-amber-100">
+          🎴 対局をはじめる
+        </button>
+        <button id="btn-open-yaku-home" class="btn-toy px-6 py-3.5 rounded-2xl bg-slate-900/75 hover:bg-slate-800 text-amber-100 font-extrabold text-sm border border-amber-300/40">
+          📜 ルールを見る
+        </button>
+        <button id="btn-open-yaku-list-home" class="btn-toy px-6 py-3.5 rounded-2xl bg-emerald-950/80 hover:bg-emerald-900 text-amber-200 font-extrabold text-sm border border-amber-300/35">
+          🎴 役一覧を見る
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 対局画面 ========== -->
+  <div id="game-screen" class="hidden relative z-10 w-full max-w-5xl wood-frame rounded-3xl p-2 sm:p-4">
+    <div class="felt-table rounded-2xl p-2.5 sm:p-4 border border-amber-300/20 flex flex-col gap-2.5">
+
+      <!-- 上部ヘッダー -->
+      <div class="flex items-center justify-between gap-2 bg-black/30 rounded-xl px-3 py-1.5 border border-white/10">
+        <div class="flex items-center gap-2 sm:gap-3">
+          <span id="month-indicator" class="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 font-black text-xs sm:text-sm">1月 / 6月</span>
+          <span id="turn-indicator" class="text-xs sm:text-sm font-extrabold text-emerald-100">あなたの番</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-open-rule" class="btn-toy px-2.5 py-1 rounded-lg bg-slate-900/70 text-amber-200 text-xs font-extrabold border border-amber-300/30">📖 ルール</button>
+          <button id="btn-open-yaku" class="btn-toy px-2.5 py-1 rounded-lg bg-slate-900/70 text-amber-200 text-xs font-extrabold border border-amber-300/30">📜 役一覧</button>
+          <button id="btn-sound" class="btn-toy px-2.5 py-1 rounded-lg bg-slate-900/70 text-amber-200 text-xs font-extrabold border border-amber-300/30">🔊 音ON</button>
+          <button id="btn-quit" class="btn-toy px-2.5 py-1 rounded-lg bg-rose-950/80 text-rose-200 text-xs font-extrabold border border-rose-400/30">やめる</button>
+        </div>
+      </div>
+
+      <!-- CPUエリア -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 bg-black/20 rounded-xl p-2 border border-white/10">
+        <div class="flex items-center gap-2">
+          <div class="flex flex-col">
+            <div class="flex items-center gap-1.5">
+              <span id="cpu-name-label" class="text-xs font-black text-rose-300">CPU</span>
+              <span id="cpu-oya-badge" class="hidden px-1.5 py-0.2 rounded bg-amber-400 text-slate-950 text-[10px] font-black">親</span>
+              <span id="cpu-koikoi-badge" class="hidden px-1.5 py-0.2 rounded bg-rose-600 text-white text-[10px] font-black">こいこい中</span>
+            </div>
+            <div class="text-lg font-black text-amber-300 leading-tight"><span id="cpu-score">0</span> <span id="cpu-unit-label" class="text-[11px] font-bold text-amber-100">文</span></div>
+          </div>
+          <div id="cpu-hand" class="flex -space-x-4 sm:-space-x-5 ml-1"></div>
+        </div>
+        <!-- CPU 獲得札 -->
+        <div class="flex-1 flex flex-wrap gap-1.5 justify-end items-center bg-black/20 rounded-lg px-2 py-1 min-h-[48px]">
+          <div id="cpu-captured" class="flex flex-wrap gap-1.5 items-center justify-end"></div>
+        </div>
+      </div>
+
+      <!-- 中央テーブル（山札＋場札＋ガイド） -->
+      <div class="relative flex flex-col sm:flex-row items-center gap-3 bg-emerald-950/45 rounded-2xl p-3 border border-amber-300/20 min-h-[168px]">
+        <!-- 山札 -->
+        <div class="flex sm:flex-col items-center gap-2 shrink-0">
+          <div id="deck-pile" class="hana-card back flex items-center justify-center">
+            <span id="deck-count" class="relative z-10 px-1.5 py-0.5 rounded bg-black/70 text-amber-200 text-xs font-black">24</span>
+          </div>
+          <span class="text-[11px] font-extrabold text-amber-200/90">山札</span>
+        </div>
+
+        <!-- 場札 -->
+        <div id="field-cards" class="flex-1 flex flex-wrap justify-center items-center gap-2 sm:gap-2.5 min-h-[108px]"></div>
+
+        <!-- 状況メッセージバー -->
+        <div id="status-banner" class="w-full sm:w-44 shrink-0 bg-black/35 rounded-xl p-2.5 text-center border border-white/10">
+          <div id="status-main" class="text-xs sm:text-sm font-black text-amber-200">手札を選んでください</div>
+          <div id="status-sub" class="text-[10px] font-bold text-emerald-100/80 mt-0.5">同じ月が光ります</div>
+        </div>
+      </div>
+
+      <!-- プレイヤー獲得札 -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 bg-black/20 rounded-xl p-2 border border-white/10">
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="flex items-center gap-1.5">
+            <span id="player-name-label" class="text-xs font-black text-sky-300">あなた</span>
+            <span id="player-oya-badge" class="hidden px-1.5 py-0.2 rounded bg-amber-400 text-slate-950 text-[10px] font-black">親</span>
+            <span id="player-koikoi-badge" class="hidden px-1.5 py-0.2 rounded bg-rose-600 text-white text-[10px] font-black">こいこい中</span>
+          </div>
+          <div class="text-lg font-black text-amber-300 leading-tight"><span id="player-score">0</span> <span id="player-unit-label" class="text-[11px] font-bold text-amber-100">文</span></div>
+        </div>
+        <div id="player-captured" class="flex-1 flex flex-wrap gap-1.5 items-center justify-end bg-black/20 rounded-lg px-2 py-1 min-h-[48px]"></div>
+      </div>
+
+      <!-- プレイヤー手札 -->
+      <div class="bg-black/25 rounded-2xl p-2.5 sm:p-3 border border-amber-300/25">
+        <div id="player-hand" class="flex flex-wrap justify-center gap-1.5 sm:gap-2 min-h-[96px] sm:min-h-[108px] items-center"></div>
+      </div>
+    </div>
+  </div>
+  <!-- ========== ルール説明モーダル（役一覧とは別） ========== -->
+  <div id="rule-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg wood-frame rounded-3xl p-3">
+      <div class="felt-table rounded-2xl p-5 border border-amber-300/40 max-h-[82vh] flex flex-col">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xl font-black text-amber-300">📖 あそび方・ルール</h2>
+          <button id="btn-close-rule" class="btn-toy px-3 py-1 rounded-lg bg-slate-900 text-amber-200 text-xs font-black border border-amber-300/30">閉じる</button>
+        </div>
+        <div class="flex gap-1.5 mb-3">
+          <button id="tab-rule-koikoi" class="flex-1 py-1.5 rounded-xl text-xs font-black bg-amber-400 text-slate-950 border border-amber-200">こいこい</button>
+          <button id="tab-rule-hachi" class="flex-1 py-1.5 rounded-xl text-xs font-black bg-emerald-950/80 text-emerald-100 border border-emerald-400/30">はちはち</button>
+        </div>
+        <div id="rule-panel-koikoi" class="overflow-y-auto space-y-2.5 pr-1 text-xs sm:text-sm font-bold text-emerald-50 leading-relaxed">
+          <div class="bg-amber-500/15 border border-amber-300/30 p-3 rounded-xl text-amber-100">
+            同じ月の札を合わせて自分の札（取り札）にし、先に「役」を作って高得点を狙う定番ルールです。
+          </div>
+          <div class="bg-black/25 p-3 rounded-xl space-y-1">
+            <div class="text-amber-300 font-black">1. 札の配り方</div>
+            <p class="text-xs text-emerald-100/90">1〜12月（各4枚・計48枚）の花札を使います。お互いの手札に8枚、場札に8枚を配り、残りは山札になります。</p>
+          </div>
+          <div class="bg-black/25 p-3 rounded-xl space-y-1">
+            <div class="text-amber-300 font-black">2. 自分の番の進め方</div>
+            <p class="text-xs text-emerald-100/90">① 手札から1枚を選び、場に同じ月の札があれば合わせて取ります（なければ場に出します）。<br>② 続けて山札から1枚をめくり、場に同じ月の札があれば合わせて取ります（なければ場に出します）。<br>※場に同じ月の札が2枚あるときは、取る札を選べます。3枚あるときは総取りできます。</p>
+          </div>
+          <div class="bg-black/25 p-3 rounded-xl space-y-1">
+            <div class="text-amber-300 font-black">3. 「こいこい」か「勝負（あがり）」か</div>
+            <p class="text-xs text-emerald-100/90">役が成立（または追加）すると、その場で得点を確定する「勝負」か、さらに高得点を狙って続行する「こいこい」を選べます。ただし「こいこい」宣言後に相手が先にあがると、その月の得点はもらえません。</p>
+          </div>
+          <div class="bg-black/25 p-3 rounded-xl space-y-1">
+            <div class="text-amber-300 font-black">4. 得点と勝敗</div>
+            <p class="text-xs text-emerald-100/90">合計が7文以上のあがりは得点が2倍になります。設定した月数（3／6／12ヶ月）を終えた時点で、合計「文」が高い方が優勝です。</p>
+          </div>
+        </div>
+        <div id="rule-panel-hachi" class="hidden overflow-y-auto space-y-2.5 pr-1 text-xs sm:text-sm font-bold text-emerald-50 leading-relaxed">
+          <div class="bg-rose-500/15 border border-rose-300/35 p-3 rounded-xl text-rose-100">
+            手札8枚をすべて出し切るまで遊び、獲得した札の合計点と役ボーナスから<b>基準88点</b>を引いた差で競うルールです。
+          </div>
+          <div class="bg-black/25 p-3 rounded-xl space-y-1">
+            <div class="text-amber-300 font-black">1. 札の合わせ方は同じ</div>
+            <p class="text-xs text-emerald-100/90">手札8枚・場札8枚からスタートし、手札→山札の順に同じ月の札を合わせて取ります。途中の「こいこい」宣言はありません。</p>
+          </div>
+          <div class="bg-black/25 p-3 rounded-xl space-y-1">
+            <div class="text-amber-300 font-black">2. 札ごとの基本点数</div>
+            <p class="text-xs text-emerald-100/90">光札＝20点 ／ タネ札＝10点 ／ 短冊札＝5点 ／ カス札＝1点 で計算します。</p>
+          </div>
+          <div class="bg-black/25 p-3 rounded-xl space-y-1">
+            <div class="text-amber-300 font-black">3. 88点精算のルール</div>
+            <p class="text-xs text-emerald-100/90">全8枚を出し切ったら、自分の「獲得札の合計点 ＋ 役ボーナス − 88点」がそのままその月の得点（貫）になります。マイナスになる場合もあります。</p>
+          </div>
+          <div class="bg-black/25 p-3 rounded-xl space-y-1">
+            <div class="text-amber-300 font-black">4. 勝敗の決まり方</div>
+            <p class="text-xs text-emerald-100/90">設定した月数（3／6／12ヶ月）が終了した時点で、合計「貫」が高い方が優勝です。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 役一覧モーダル ========== -->
+  <div id="yaku-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg wood-frame rounded-3xl p-3">
+      <div class="felt-table rounded-2xl p-5 border border-amber-300/40 max-h-[82vh] flex flex-col">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xl font-black text-amber-300">📜 役一覧</h2>
+          <button id="btn-close-yaku" class="btn-toy px-3 py-1 rounded-lg bg-slate-900 text-amber-200 text-xs font-black border border-amber-300/30">閉じる</button>
+        </div>
+        <div class="flex gap-1.5 mb-3">
+          <button id="tab-yaku-koikoi" class="flex-1 py-1.5 rounded-xl text-xs font-black bg-amber-400 text-slate-950 border border-amber-200">こいこい</button>
+          <button id="tab-yaku-hachi" class="flex-1 py-1.5 rounded-xl text-xs font-black bg-emerald-950/80 text-emerald-100 border border-emerald-400/30">はちはち</button>
+        </div>
+        <div id="yaku-panel-koikoi" class="overflow-y-auto space-y-2 pr-1 text-xs sm:text-sm font-bold text-emerald-50">
+          <div class="bg-amber-500/15 border border-amber-300/30 p-2.5 rounded-xl text-[11px] sm:text-xs text-amber-100">
+            同じ月の札を合わせて役を作ります。役ができたら「こいこい」で続けるか、「勝負」であがるか選べます。
+          </div>
+          <div class="flex justify-between bg-black/25 p-2.5 rounded-xl"><span>五光（光札5枚）</span><span class="text-amber-300 font-black">10文</span></div>
+          <div class="flex justify-between bg-black/25 p-2.5 rounded-xl"><span>四光（雨以外の光札4枚）</span><span class="text-amber-300 font-black">8文</span></div>
+          <div class="flex justify-between bg-black/25 p-2.5 rounded-xl"><span>雨四光（雨を含む光札4枚）</span><span class="text-amber-300 font-black">7文</span></div>
+          <div class="flex justify-between bg-black/25 p-2.5 rounded-xl"><span>三光（雨以外の光札3枚）</span><span class="text-amber-300 font-black">5文</span></div>
+          <div class="flex justify-between bg-black/25 p-2.5 rounded-xl"><span>猪鹿蝶（萩の猪・紅葉の鹿・牡丹の蝶）</span><span class="text-amber-300 font-black">5文 (+タネ1枚毎1文)</span></div>
+          <div class="flex justify-between bg-black/25 p-2.5 rounded-xl"><span>花見で一杯（桜に幕・菊に盃）</span><span class="text-amber-300 font-black">5文</span></div>
+          <div class="flex justify-between bg-black/25 p-2.5 rounded-xl"><span>月見で一杯（芒に月・菊に盃）</span><span class="text-amber-300 font-black">5文</span></div>
+          <div class="flex justify-between bg-black/25 p-2.5 rounded-xl"><span>赤短（松・梅・桜の短冊3枚）</span><span class="text-amber-300 font-black">5文 (+短冊1枚毎1文)</span></div>
+          <div class="flex justify-between bg-black/25 p-2.5 rounded-xl"><span>青短（牡丹・菊・紅葉の青短冊3枚）</span><span class="text-amber-300 font-black">5文 (+短冊1枚毎1文)</span></div>
+          <div class="flex justify-between bg-black/25 p-2.5 rounded-xl"><span>タネ（タネ札5枚以上）</span><span class="text-amber-300 font-black">1文 (+1枚毎1文)</span></div>
+          <div class="flex justify-between bg-black/25 p-2.5 rounded-xl"><span>短冊（短冊札5枚以上）</span><span class="text-amber-300 font-black">1文 (+1枚毎1文)</span></div>
+          <div class="flex justify-between bg-black/25 p-2.5 rounded-xl"><span>カス（カス札10枚以上）</span><span class="text-amber-300 font-black">1文 (+1枚毎1文)</span></div>
+          <p class="text-[11px] text-amber-200/80 pt-1">※ 合計7文以上のあがりは得点が2倍になります！</p>
+        </div>
+        <div id="yaku-panel-hachi" class="hidden overflow-y-auto space-y-2 pr-1 text-xs sm:text-sm font-bold text-emerald-50">
+          <div class="bg-amber-500/15 border border-amber-300/30 p-2.5 rounded-xl text-[11px] sm:text-xs text-amber-100">
+            手札8枚をすべて出し切るまで遊び、獲得した札の合計点（<b>基準88点</b>との差）と役ボーナスで勝敗を競うルールです。
+          </div>
+          <div class="flex justify-between bg-black/25 p-2.5 rounded-xl"><span>光札（松・桜・芒・柳・桐）</span><span class="text-amber-300 font-black">1枚 20点</span></div>
+          <div class="flex justify-between bg-black/25 p-2.5 rounded-xl"><span>タネ札（梅・藤・菖蒲・牡丹・萩・芒・菊・紅葉・柳）</span><span class="text-amber-300 font-black">1枚 10点</span></div>
+          <div class="flex justify-between bg-black/25 p-2.5 rounded-xl"><span>短冊札（赤短・青短・無地短冊）</span><span class="text-amber-300 font-black">1枚 5点</span></div>
+          <div class="flex justify-between bg-black/25 p-2.5 rounded-xl"><span>カス札</span><span class="text-amber-300 font-black">1枚 1点</span></div>
+          <div class="flex justify-between bg-black/25 p-2.5 rounded-xl"><span>五光 / 四光 / 雨四光 / 三光</span><span class="text-amber-300 font-black">+100 / +80 / +70 / +50点</span></div>
+          <div class="flex justify-between bg-black/25 p-2.5 rounded-xl"><span>赤短 / 青短 / 猪鹿蝶</span><span class="text-amber-300 font-black">各 +50点</span></div>
+          <div class="flex justify-between bg-black/25 p-2.5 rounded-xl"><span>花見で一杯 / 月見で一杯</span><span class="text-amber-300 font-black">各 +30点</span></div>
+          <p class="text-[11px] text-amber-200/80 pt-1">※ 自分の「獲得札の合計点 ＋ 役ボーナス − 88点」がそのままラウンド得点（貫）になります。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 1台交代対戦 覗き見防止カバー ========== -->
+  <div id="pass-cover-modal" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-sm wood-frame rounded-3xl p-3">
+      <div class="felt-table rounded-2xl p-6 text-center border border-amber-300/40">
+        <div class="text-4xl mb-2">🙈</div>
+        <div id="pass-cover-title" class="text-2xl font-black text-amber-300 mb-1">2P の番です</div>
+        <p class="text-xs text-emerald-100/90 font-bold mb-5">相手に手札を見せないよう端末を渡してください</p>
+        <button id="btn-pass-ready" class="btn-toy w-full py-3 rounded-2xl bg-gradient-to-b from-amber-300 to-amber-500 text-slate-950 font-black text-base border-2 border-amber-100 shadow-lg">
+          手札を見る
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== こいこい / 勝負 選択モーダル ========== -->
+  <div id="koikoi-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm wood-frame rounded-3xl p-3">
+      <div class="felt-table rounded-2xl p-5 text-center border border-amber-300/40">
+        <div class="text-2xl font-black text-amber-300 mb-2">🎉 役ができました！</div>
+        <div id="koikoi-yaku-list" class="space-y-1.5 mb-3 text-left"></div>
+        <div class="text-sm font-extrabold text-emerald-100 mb-4">合計：<span id="koikoi-total-pts" class="text-amber-300 font-black">0</span> 文</div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="btn-koikoi" class="btn-toy py-3 rounded-2xl bg-gradient-to-b from-rose-400 to-rose-600 text-white font-black text-sm border border-rose-200 shadow-lg">こいこい！</button>
+          <button id="btn-shobu" class="btn-toy py-3 rounded-2xl bg-gradient-to-b from-amber-300 to-amber-500 text-slate-950 font-black text-sm border border-amber-100 shadow-lg">勝負（あがり）</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== ラウンド結果モーダル ========== -->
+  <div id="round-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm wood-frame rounded-3xl p-3">
+      <div class="felt-table rounded-2xl p-5 text-center border border-amber-300/40">
+        <h2 id="round-title" class="text-xl font-black text-amber-300 mb-3">結果</h2>
+        <div id="round-yaku-list" class="space-y-2 mb-3 text-sm"></div>
+        <div id="round-pts-summary" class="text-sm font-black text-emerald-100 mb-4"></div>
+        <button id="btn-next-round" class="btn-toy w-full py-3 rounded-2xl bg-gradient-to-b from-amber-300 to-amber-500 text-slate-950 font-black text-base border-2 border-amber-100 shadow-lg">次の月へ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 最終結果モーダル ========== -->
+  <div id="final-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm wood-frame rounded-3xl p-3">
+      <div class="felt-table rounded-2xl p-6 text-center border border-amber-300/40">
+        <div id="final-winner" class="text-2xl font-black text-amber-300 mb-4">結果発表</div>
+        <div class="grid grid-cols-2 gap-2.5 mb-5">
+          <div class="bg-black/30 rounded-xl p-3 border border-white/10">
+            <div class="text-xs font-bold text-sky-300">あなた / 1P</div>
+            <div id="final-player-score" class="text-xl font-black text-amber-200 mt-1">0 文</div>
+          </div>
+          <div class="bg-black/30 rounded-xl p-3 border border-white/10">
+            <div class="text-xs font-bold text-rose-300">CPU / 2P</div>
+            <div id="final-cpu-score" class="text-xl font-black text-amber-200 mt-1">0 文</div>
+          </div>
+        </div>
+        <button id="btn-restart" class="btn-toy w-full py-3 rounded-2xl bg-gradient-to-b from-amber-300 to-amber-500 text-slate-950 font-black text-base border-2 border-amber-100 shadow-lg">もう一度あそぶ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 対局開始 ロード画面 ========== -->
+  <div id="loading-overlay" class="hidden fixed inset-0 z-[70] bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-sm wood-frame rounded-3xl p-3">
+      <div class="felt-table rounded-2xl p-6 text-center border border-amber-300/40 relative overflow-hidden">
+        <div class="flex justify-center mb-4">
+          <div id="loading-card-spinner" class="w-16 h-24 rounded-xl bg-gradient-to-br from-rose-700 via-red-800 to-stone-900 border-2 border-amber-300 shadow-[0_0_24px_rgba(251,191,36,0.45)] flex items-center justify-center animate-bounce">
+            <span class="text-3xl">🎴</span>
+          </div>
+        </div>
+        <div id="loading-title" class="text-xl font-black text-amber-300 tracking-wide">対局を準備中…</div>
+        <p id="loading-subtext" class="text-xs text-emerald-100/85 font-bold mt-1.5 mb-5">札をシャッフルして場を整えています</p>
+        <div class="w-full h-3 rounded-full bg-black/50 border border-amber-300/30 overflow-hidden shadow-inner">
+          <div id="loading-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-amber-400 via-yellow-200 to-amber-500 transition-[width] duration-150 ease-out"></div>
+        </div>
+        <div id="loading-percent" class="text-[11px] font-black text-amber-200/90 mt-2">0%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== オンライン対戦ルーム 特別モーダル ========== -->
+  <div id="online-room-modal" class="hidden fixed inset-0 z-[65] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg wood-frame rounded-3xl p-3">
+      <div class="felt-table rounded-2xl p-5 border border-violet-300/50 space-y-4 max-h-[88vh] overflow-y-auto">
+        <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-2.5">
+          <div>
+            <h2 class="text-lg font-black text-violet-200">🌐 オンライン対戦ルーム</h2>
+            <p id="online-room-subtitle" class="text-[11px] font-bold text-emerald-100/80">ルールや名前を設定して対局を始めましょう</p>
+          </div>
+          <span id="online-room-role-badge" class="px-2.5 py-1 rounded-full bg-violet-400/25 border border-violet-300/50 text-violet-100 text-[10px] font-black shrink-0">ホスト</span>
+        </div>
+
+        <!-- 接続ID表示 -->
+        <div class="bg-black/35 rounded-2xl p-3 border border-violet-300/30 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[10px] font-bold text-violet-200/80">接続ID（相手に伝えてください）</div>
+            <div id="online-room-id-display" class="text-xl font-black tracking-widest text-amber-300">HF-XXXX</div>
+          </div>
+          <button type="button" id="btn-online-copy-id" class="btn-toy px-3 py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs border border-amber-100">
+            📋 コピー
+          </button>
+        </div>
+
+        <!-- プレイヤー名設定 -->
+        <div class="bg-black/30 rounded-2xl p-3 border border-white/10 space-y-2">
+          <div class="text-xs font-extrabold text-amber-200">👤 自分のプレイヤー名</div>
+          <div class="flex gap-2">
+            <input id="online-my-name" type="text" maxlength="12" value="あなた" class="flex-1 px-3 py-2 rounded-xl bg-black/50 border border-white/20 text-xs font-black text-amber-100 outline-none" />
+            <button type="button" id="btn-online-save-name" class="btn-toy px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs">変更</button>
+          </div>
+        </div>
+
+        <!-- 参加メンバー -->
+        <div class="bg-black/30 rounded-2xl p-3 border border-white/10 space-y-2">
+          <div class="text-xs font-extrabold text-amber-200">👥 参加メンバー</div>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="p-2.5 rounded-xl bg-black/40 border border-amber-300/35">
+              <div class="text-[10px] font-bold text-amber-200">ホスト (1P)</div>
+              <div id="online-slot-host" class="text-xs font-black text-white mt-0.5 truncate">待機中…</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-black/40 border border-sky-300/35">
+              <div class="text-[10px] font-bold text-sky-200">ゲスト (2P)</div>
+              <div id="online-slot-guest" class="text-xs font-black text-white/70 mt-0.5 truncate">入室待ち…</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 部屋内ルール設定（ホストのみ変更可） -->
+        <div id="online-room-rules-box" class="bg-black/30 rounded-2xl p-3 border border-amber-300/25 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-amber-200">📜 ルール設定</span>
+            <span id="online-rules-lock-hint" class="text-[10px] font-bold text-emerald-100/75">変更するとゲストへ自動同期されます</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <div class="text-[10px] font-bold text-emerald-100/80 mb-1">あそぶルール</div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" data-room-rule="koikoi" class="room-rule-btn py-2 rounded-xl text-xs font-black bg-amber-400 text-slate-950 border border-amber-200">こいこい</button>
+                <button type="button" data-room-rule="hachihachi" class="room-rule-btn py-2 rounded-xl text-xs font-black bg-emerald-950/80 text-emerald-100 border border-emerald-400/30">はちはち</button>
+              </div>
+            </div>
+            <div>
+              <div class="text-[10px] font-bold text-emerald-100/80 mb-1">月数（ラウンド）</div>
+              <div class="grid grid-cols-3 gap-1">
+                <button type="button" data-room-rounds="3" class="room-round-btn py-2 rounded-xl text-[11px] font-black bg-emerald-950/80 text-emerald-100 border border-emerald-400/30">3ヶ月</button>
+                <button type="button" data-room-rounds="6" class="room-round-btn py-2 rounded-xl text-[11px] font-black bg-amber-400 text-slate-950 border border-amber-200">6ヶ月</button>
+                <button type="button" data-room-rounds="12" class="room-round-btn py-2 rounded-xl text-[11px] font-black bg-emerald-950/80 text-emerald-100 border border-emerald-400/30">12ヶ月</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex gap-2.5 pt-1">
+          <button type="button" id="btn-online-leave" class="btn-toy px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-black text-xs border border-white/15">
+            🚪 部屋を出る
+          </button>
+          <button type="button" id="btn-online-start" class="btn-toy flex-1 py-3 rounded-2xl bg-gradient-to-b from-violet-300 to-fuchsia-500 text-slate-950 font-black text-sm border-2 border-violet-100 shadow-lg">
+            🌐 オンライン対局スタート！
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[60] px-5 py-2 rounded-full bg-slate-950/90 text-amber-300 font-black text-sm border-2 border-amber-400 shadow-2xl pointer-events-none"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ============================================================
+      // 1. 効果音エンジン（Web Audio API）
+      // ============================================================
+      let soundOn = true;
+      let audioCtx = null;
+
+      function ensureAudio() {
+        if (!soundOn) return null;
+        try {
+          if (!audioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            audioCtx = new AC();
+          }
+          if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+          return audioCtx;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function playSfx(type) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        try {
+          if (type === 'snap') {
+            // 札を切る音（パチッ）
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(520, now);
+            osc.frequency.exponentialRampToValueAtTime(140, now + 0.045);
+            g.gain.setValueAtTime(0.18, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+            osc.connect(g).connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.06);
+          } else if (type === 'match') {
+            // 場札を合わせる音（カタンッ）
+            [420, 680].forEach((freq, i) => {
+              const t = now + i * 0.035;
+              const osc = ctx.createOscillator();
+              const g = ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(freq, t);
+              osc.frequency.exponentialRampToValueAtTime(freq * 0.55, t + 0.07);
+              g.gain.setValueAtTime(0.16, t);
+              g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+              osc.connect(g).connect(ctx.destination);
+              osc.start(t);
+              osc.stop(t + 0.09);
+            });
+          } else if (type === 'koikoi') {
+            // こいこい（拍子木風の二連打）
+            [1100, 1180].forEach((freq, i) => {
+              const t = now + i * 0.09;
+              const osc = ctx.createOscillator();
+              const g = ctx.createGain();
+              osc.type = 'square';
+              osc.frequency.setValueAtTime(freq, t);
+              osc.frequency.exponentialRampToValueAtTime(420, t + 0.05);
+              g.gain.setValueAtTime(0.12, t);
+              g.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+              osc.connect(g).connect(ctx.destination);
+              osc.start(t);
+              osc.stop(t + 0.07);
+            });
+          } else if (type === 'yaku') {
+            // 役成立の和風ジングル（陰旋法風アルペジオ）
+            const notes = [587.33, 659.25, 880.0, 1174.66];
+            notes.forEach((freq, i) => {
+              const t = now + i * 0.075;
+              const osc = ctx.createOscillator();
+              const g = ctx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(freq, t);
+              g.gain.setValueAtTime(0.15, t);
+              g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+              osc.connect(g).connect(ctx.destination);
+              osc.start(t);
+              osc.stop(t + 0.36);
+            });
+          }
+        } catch (_) {}
+      }
+
+      // ============================================================
+      // 3. 和風SVGカード描画（本家の伝統図柄・配色準拠 高精細版）
+      // ============================================================
+      function getCardSvg(card) {
+        const bg = '#fbf6e9';
+        let art = `<rect x="1.5" y="1.5" width="57" height="89" rx="1.5" fill="${bg}" stroke="#18181b" stroke-width="1.4"/>`;
+        const m = card.month;
+        const t = card.type;
+        const id = card.id;
+
+        if (m === 1) {
+          // 1月 松（黒松・赤い太陽・丹頂鶴・赤短「あかよろし」）
+          art += `<path d="M1.5,74 Q18,56 34,67 T58.5,63 L58.5,90.5 L1.5,90.5 Z" fill="#18181b"/>`;
+          art += `<path d="M9,78 L15,50 M27,80 L32,52 M48,76 L44,55" stroke="#18181b" stroke-width="3.8" stroke-linecap="round"/>`;
+          // 扇状の松葉（放射状の松針入り）
+          art += `<path d="M2,59 L18,41 L35,58 Z M20,53 L41,37 L58,54 Z" fill="#14532d" stroke="#052e16" stroke-width="0.6"/>`;
+          art += `<path d="M5,66 L21,54 L31,66 Z M29,60 L45,48 L56,60 Z" fill="#166534"/>`;
+          art += `<path d="M6,57 L18,41 L30,57 M12,58 L18,41 L24,58 M26,52 L41,37 L54,52 M33,53 L41,37 L48,53" stroke="#22c55e" stroke-width="0.7" fill="none"/>`;
+          art += `<path d="M9,65 L21,54 L28,65 M33,59 L45,48 L52,59" stroke="#4ade80" stroke-width="0.55" fill="none"/>`;
+          if (t === 'hikari') {
+            // 松に鶴（赤い太陽・丹頂の頭・長い嘴・白い胴体・黒い風切羽と脚）
+            art += `<circle cx="30" cy="22" r="14.5" fill="#dc2626"/>`;
+            art += `<path d="M12,61 Q26,41 51,46 Q43,60 27,62 Z" fill="#ffffff" stroke="#18181b" stroke-width="1.2"/>`;
+            art += `<path d="M20,51 L14,35 L20,33 L24,47 Z" fill="#18181b"/>`;
+            art += `<circle cx="18.2" cy="33.5" r="2.3" fill="#dc2626"/>`;
+            art += `<polygon points="8.5,34 15,32.5 15,35.5" fill="#facc15" stroke="#18181b" stroke-width="0.4"/>`;
+            art += `<circle cx="16.5" cy="33.8" r="0.7" fill="#fff"/>`;
+            art += `<path d="M35,54 L44,69 M39,52 L49,67" stroke="#18181b" stroke-width="1.8" stroke-linecap="round"/>`;
+            art += `<path d="M42,50 L56,59 L47,65 Z" fill="#18181b"/>`;
+            art += `<path d="M26,49 Q34,47 41,51" stroke="#cbd5e1" stroke-width="0.8" fill="none"/>`;
+          } else if (t === 'tanzaku') {
+            // 松に赤短（あかよろし）
+            art += `<rect x="8" y="11" width="16" height="47" rx="1" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.2"/>`;
+            art += `<line x1="9.5" y1="13" x2="22.5" y2="13" stroke="#fca5a5" stroke-width="0.9"/>`;
+            art += `<text x="16" y="22.5" text-anchor="middle" font-size="8" font-weight="900" fill="#fef3c7">あ</text>`;
+            art += `<text x="16" y="31.5" text-anchor="middle" font-size="8" font-weight="900" fill="#fef3c7">か</text>`;
+            art += `<text x="16" y="40.5" text-anchor="middle" font-size="8" font-weight="900" fill="#fef3c7">よ</text>`;
+            art += `<text x="16" y="49.5" text-anchor="middle" font-size="8" font-weight="900" fill="#fef3c7">ろ</text>`;
+            art += `<text x="16" y="56.5" text-anchor="middle" font-size="6.5" font-weight="900" fill="#fef3c7">し</text>`;
+          } else if (id === 4) {
+            art += `<path d="M12,50 L28,33 L46,50 Z" fill="#15803d" stroke="#052e16" stroke-width="0.6"/>`;
+            art += `<path d="M17,49 L28,33 L39,49 M22,49 L28,33 L34,49" stroke="#22c55e" stroke-width="0.6" fill="none"/>`;
+          }
+        } else if (m === 2) {
+          // 2月 梅（黒い古枝・紅梅の5弁花・鴬・赤短）
+          art += `<path d="M1.5,87 Q24,62 56,34 M18,68 Q28,44 42,20 M24,64 L36,79" stroke="#18181b" stroke-width="4.6" fill="none" stroke-linecap="round"/>`;
+          const plum = (cx, cy, r, col) => {
+            let p = '';
+            for (let i = 0; i < 5; i++) {
+              const a = (i * 72 - 90) * Math.PI / 180;
+              p += `<circle cx="${(cx + Math.cos(a) * r * 0.62).toFixed(1)}" cy="${(cy + Math.sin(a) * r * 0.62).toFixed(1)}" r="${(r * 0.56).toFixed(1)}" fill="${col}"/>`;
+            }
+            p += `<circle cx="${cx}" cy="${cy}" r="${(r * 0.34).toFixed(1)}" fill="#fef08a"/>`;
+            p += `<circle cx="${cx}" cy="${cy}" r="${(r * 0.16).toFixed(1)}" fill="#dc2626"/>`;
+            return p;
+          };
+          art += plum(16, 54, 6.2, '#dc2626');
+          art += plum(38, 29, 6.8, '#dc2626');
+          art += plum(24, 35, 5.2, '#e11d48');
+          art += plum(48, 52, 5.8, '#dc2626');
+          if (t === 'tane') {
+            // 梅に鴬
+            art += `<ellipse cx="32" cy="48" rx="13" ry="6.8" transform="rotate(-18 32 48)" fill="#65a30d" stroke="#18181b" stroke-width="1"/>`;
+            art += `<ellipse cx="33" cy="51" rx="9" ry="3.2" transform="rotate(-18 33 51)" fill="#ecfccb"/>`;
+            art += `<circle cx="22" cy="44.5" r="5" fill="#65a30d" stroke="#18181b" stroke-width="0.8"/>`;
+            art += `<polygon points="14,44 20,42 20,47" fill="#facc15"/>`;
+            art += `<path d="M38,50 L54,60 L48,63 Z" fill="#3f6212" stroke="#18181b" stroke-width="0.5"/>`;
+            art += `<circle cx="20.8" cy="43.8" r="1.2" fill="#000"/>`;
+            art += `<path d="M31,54 L28,60 M35,53 L34,59" stroke="#18181b" stroke-width="1.1"/>`;
+          } else if (t === 'tanzaku') {
+            art += `<rect x="8" y="11" width="16" height="47" rx="1" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.2"/>`;
+            art += `<line x1="9.5" y1="13" x2="22.5" y2="13" stroke="#fca5a5" stroke-width="0.9"/>`;
+            art += `<text x="16" y="22.5" text-anchor="middle" font-size="8" font-weight="900" fill="#fef3c7">あ</text>`;
+            art += `<text x="16" y="31.5" text-anchor="middle" font-size="8" font-weight="900" fill="#fef3c7">か</text>`;
+            art += `<text x="16" y="40.5" text-anchor="middle" font-size="8" font-weight="900" fill="#fef3c7">よ</text>`;
+            art += `<text x="16" y="49.5" text-anchor="middle" font-size="8" font-weight="900" fill="#fef3c7">ろ</text>`;
+            art += `<text x="16" y="56.5" text-anchor="middle" font-size="6.5" font-weight="900" fill="#fef3c7">し</text>`;
+          } else if (id === 8) {
+            art += plum(45, 20, 5.4, '#dc2626');
+          }
+        } else if (m === 3) {
+          // 3月 桜（枝に咲く桜・紅白の幕・赤短「みよしの」）
+          art += `<path d="M5,57 Q26,28 55,17 M20,40 L10,15" stroke="#18181b" stroke-width="3.8" fill="none"/>`;
+          const sakura = (cx, cy, r, col) => {
+            let p = '';
+            for (let i = 0; i < 5; i++) {
+              const a = (i * 72 - 90) * Math.PI / 180;
+              p += `<circle cx="${(cx + Math.cos(a) * r * 0.58).toFixed(1)}" cy="${(cy + Math.sin(a) * r * 0.58).toFixed(1)}" r="${(r * 0.52).toFixed(1)}" fill="${col}" stroke="#be123c" stroke-width="0.6"/>`;
+            }
+            p += `<circle cx="${cx}" cy="${cy}" r="${(r * 0.28).toFixed(1)}" fill="#fef08a"/>`;
+            return p;
+          };
+          art += sakura(16, 24, 7.2, '#fbcfe8');
+          art += sakura(34, 20, 8.2, '#f9a8d4');
+          art += sakura(48, 28, 7.0, '#fbcfe8');
+          art += sakura(24, 37, 6.2, '#f472b6');
+          if (t === 'hikari') {
+            // 桜に幕（本家の紅白幕と黒・金の横帯、房飾り）
+            art += `<rect x="1.5" y="54" width="57" height="36.5" fill="#dc2626"/>`;
+            art += `<rect x="1.5" y="54" width="57" height="11" fill="#18181b"/>`;
+            art += `<path d="M1.5,71 L58.5,71 M1.5,81 L58.5,81" stroke="#facc15" stroke-width="2.4"/>`;
+            art += `<path d="M12,54 L12,90 M30,54 L30,90 M48,54 L48,90" stroke="#7f1d1d" stroke-width="1.2"/>`;
+            art += `<circle cx="12" cy="59" r="2.2" fill="#facc15"/><circle cx="30" cy="59" r="2.2" fill="#facc15"/><circle cx="48" cy="59" r="2.2" fill="#facc15"/>`;
+          } else if (t === 'tanzaku') {
+            art += `<rect x="10" y="16" width="16" height="46" rx="1" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.2"/>`;
+            art += `<line x1="11.5" y1="18" x2="24.5" y2="18" stroke="#fca5a5" stroke-width="0.9"/>`;
+            art += `<text x="18" y="29" text-anchor="middle" font-size="8" font-weight="900" fill="#fef3c7">み</text>`;
+            art += `<text x="18" y="39" text-anchor="middle" font-size="8" font-weight="900" fill="#fef3c7">よ</text>`;
+            art += `<text x="18" y="49" text-anchor="middle" font-size="8" font-weight="900" fill="#fef3c7">し</text>`;
+            art += `<text x="18" y="58" text-anchor="middle" font-size="7" font-weight="900" fill="#fef3c7">の</text>`;
+          } else {
+            art += `<path d="M14,89 L22,56 M38,89 L42,60" stroke="#18181b" stroke-width="3.2"/>`;
+            if (id === 12) art += sakura(30, 64, 6.8, '#fbcfe8');
+          }
+        } else if (m === 4) {
+          // 4月 藤（垂れ下がる紫の房花・不如帰・短冊）
+          art += `<rect x="1.5" y="1.5" width="57" height="7" fill="#18181b"/>`;
+          art += `<path d="M12,8 C8,24 10,42 12,56 M26,8 C22,28 24,50 26,66 M40,8 C36,26 38,44 40,58 M50,8 C48,22 48,36 50,48" stroke="#1e1b4b" stroke-width="1.8"/>`;
+          for (let y = 14; y <= 50; y += 8) {
+            const r = Math.max(2.6, 4.6 - (y - 14) * 0.045);
+            art += `<circle cx="12" cy="${y}" r="${r.toFixed(1)}" fill="#3b0764"/><circle cx="26" cy="${y + 3}" r="${(r + 0.3).toFixed(1)}" fill="#4c1d95"/><circle cx="40" cy="${y}" r="${r.toFixed(1)}" fill="#5b21b6"/>`;
+            art += `<circle cx="12" cy="${y}" r="${(r * 0.45).toFixed(1)}" fill="#a78bfa"/><circle cx="26" cy="${y + 3}" r="${(r * 0.45).toFixed(1)}" fill="#c4b5fd"/><circle cx="40" cy="${y}" r="${(r * 0.45).toFixed(1)}" fill="#a78bfa"/>`;
+          }
+          if (t === 'tane') {
+            // 藤に不如帰（赤い三日月と飛翔する黒い不如帰）
+            art += `<circle cx="30" cy="70" r="14" fill="#dc2626"/>`;
+            art += `<path d="M6,65 Q24,52 46,61 L32,68 L50,76 Q26,74 12,72 Z" fill="#18181b"/>`;
+            art += `<circle cx="15.5" cy="64" r="1.3" fill="#fff"/>`;
+          } else if (t === 'tanzaku') {
+            art += `<rect x="12" y="24" width="16" height="44" rx="1" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.2"/>`;
+          }
+        } else if (m === 5) {
+          // 5月 菖蒲（水面・青い菖蒲・八ツ橋・短冊）
+          art += `<path d="M1.5,73 Q30,65 58.5,73 L58.5,90.5 L1.5,90.5 Z" fill="#1d4ed8"/>`;
+          art += `<path d="M10,80 Q24,75 40,80 M18,86 Q34,82 50,86" stroke="#93c5fd" stroke-width="1.1" fill="none"/>`;
+          art += `<path d="M12,90 L16,32 M22,90 L26,22 M34,90 L32,26 M46,90 L42,36" stroke="#15803d" stroke-width="3.2"/>`;
+          art += `<path d="M17,22 Q26,9 35,22 Q26,34 17,22 Z" fill="#4c1d95" stroke="#1e1b4b" stroke-width="0.7"/>`;
+          art += `<path d="M26,12 L22,22 L26,30 L30,22 Z" fill="#6d28d9"/>`;
+          art += `<circle cx="26" cy="22" r="3.4" fill="#facc15"/>`;
+          if (t === 'tane') {
+            // 菖蒲に八ツ橋（板目入りの木の橋）
+            art += `<polygon points="1.5,78 36,63 58.5,72 58.5,84 36,75 1.5,90.5" fill="#a16207" stroke="#18181b" stroke-width="1.4"/>`;
+            art += `<line x1="12" y1="73" x2="12" y2="87" stroke="#713f12" stroke-width="1.2"/>`;
+            art += `<line x1="24" y1="68" x2="24" y2="82" stroke="#713f12" stroke-width="1.2"/>`;
+            art += `<line x1="36" y1="63" x2="36" y2="75" stroke="#713f12" stroke-width="1.4"/>`;
+          } else if (t === 'tanzaku') {
+            art += `<rect x="34" y="22" width="16" height="44" rx="1" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.2"/>`;
+          }
+        } else if (m === 6) {
+          // 6月 牡丹（大輪の赤い牡丹・重弁・緑の葉・蝶・青短）
+          art += `<path d="M6,89 L19,60 L45,62 L56,89 Z" fill="#166534"/>`;
+          art += `<path d="M12,86 L23,67 M48,86 L39,67" stroke="#14532d" stroke-width="1.2"/>`;
+          art += `<circle cx="30" cy="64" r="18" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.2"/>`;
+          art += `<circle cx="22" cy="58" r="9" fill="#ef4444"/><circle cx="38" cy="58" r="9" fill="#ef4444"/>`;
+          art += `<circle cx="30" cy="66" r="11" fill="#f87171"/>`;
+          art += `<circle cx="30" cy="64" r="5" fill="#facc15" stroke="#b45309" stroke-width="0.6"/>`;
+          if (t === 'tane') {
+            // 牡丹に蝶（紋入りの黄と青の翅）
+            art += `<ellipse cx="20" cy="25" rx="9.5" ry="6.2" transform="rotate(-25 20 25)" fill="#facc15" stroke="#18181b" stroke-width="1"/>`;
+            art += `<ellipse cx="40" cy="25" rx="9.5" ry="6.2" transform="rotate(25 40 25)" fill="#38bdf8" stroke="#18181b" stroke-width="1"/>`;
+            art += `<circle cx="19" cy="24" r="2.2" fill="#dc2626"/><circle cx="41" cy="24" r="2.2" fill="#fef08a"/>`;
+            art += `<rect x="28" y="17" width="4" height="18" rx="2" fill="#18181b"/>`;
+          } else if (t === 'tanzaku') {
+            art += `<rect x="10" y="14" width="16" height="44" rx="1" fill="#1e3a8a" stroke="#172554" stroke-width="1.2"/>`;
+          }
+        } else if (m === 7) {
+          // 7月 萩（朱色の萩の枝葉・走る猪・短冊）
+          art += `<path d="M4,88 Q20,42 54,58 M14,88 Q28,32 56,42" stroke="#15803d" stroke-width="2.6" fill="none"/>`;
+          art += `<circle cx="18" cy="46" r="4.5" fill="#dc2626"/><circle cx="30" cy="40" r="4.5" fill="#ea580c"/><circle cx="44" cy="46" r="4.5" fill="#dc2626"/><circle cx="24" cy="58" r="4.5" fill="#ea580c"/>`;
+          if (t === 'tane') {
+            // 萩に猪（白い牙と茶色の毛並み）
+            art += `<ellipse cx="32" cy="68" rx="19" ry="11" fill="#78350f" stroke="#18181b" stroke-width="1.5"/>`;
+            art += `<path d="M14,68 L7,74 L16,74 Z" fill="#fef3c7" stroke="#18181b" stroke-width="0.6"/>`;
+            art += `<circle cx="19.5" cy="64.5" r="1.5" fill="#000"/>`;
+            art += `<path d="M22,78 L19,86 M40,78 L43,86" stroke="#451a03" stroke-width="3.2" stroke-linecap="round"/>`;
+          } else if (t === 'tanzaku') {
+            art += `<rect x="10" y="18" width="16" height="44" rx="1" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.2"/>`;
+          }
+        } else if (m === 8) {
+          // 8月 芒（赤い空・黒い坊主山・満月・三羽の雁）
+          art += `<rect x="1.5" y="1.5" width="57" height="42" fill="#dc2626"/>`;
+          art += `<path d="M1.5,90.5 Q30,36 58.5,90.5 Z" fill="#18181b"/>`;
+          if (t === 'hikari') {
+            // 芒に月
+            art += `<circle cx="26" cy="24" r="15" fill="#fef9c3"/>`;
+          } else if (t === 'tane') {
+            // 芒に雁
+            art += `<path d="M10,20 Q18,12 26,22 Q18,22 10,20 Z" fill="#18181b"/>`;
+            art += `<path d="M28,28 Q36,20 44,30 Q36,30 28,28 Z" fill="#18181b"/>`;
+            art += `<path d="M18,36 Q26,28 34,38 Q26,38 18,36 Z" fill="#18181b"/>`;
+          }
+        } else if (m === 9) {
+          // 9月 菊（大輪の黄菊と赤い菊・寿の盃・青短）
+          art += `<path d="M4,86 L56,86" stroke="#15803d" stroke-width="5"/>`;
+          const kiku = (cx, cy, r, outer, inner) => {
+            let p = '';
+            for (let i = 0; i < 12; i++) {
+              const a = (i * 30) * Math.PI / 180;
+              p += `<ellipse cx="${(cx + Math.cos(a) * r * 0.65).toFixed(1)}" cy="${(cy + Math.sin(a) * r * 0.65).toFixed(1)}" rx="${(r * 0.42).toFixed(1)}" ry="${(r * 0.22).toFixed(1)}" transform="rotate(${i * 30} ${(cx + Math.cos(a) * r * 0.65).toFixed(1)} ${(cy + Math.sin(a) * r * 0.65).toFixed(1)})" fill="${outer}" stroke="#7f1d1d" stroke-width="0.4"/>`;
+            }
+            p += `<circle cx="${cx}" cy="${cy}" r="${(r * 0.36).toFixed(1)}" fill="${inner}"/>`;
+            return p;
+          };
+          art += kiku(20, 64, 14, '#eab308', '#fef08a');
+          art += kiku(42, 70, 12.5, '#dc2626', '#fca5a5');
+          if (t === 'tane') {
+            // 菊に盃（朱塗りに金縁の寿盃）
+            art += `<ellipse cx="30" cy="26" rx="16.5" ry="9.5" fill="#dc2626" stroke="#facc15" stroke-width="1.8"/>`;
+            art += `<text x="30" y="30" text-anchor="middle" font-size="10.5" font-weight="900" fill="#fef08a">寿</text>`;
+          } else if (t === 'tanzaku') {
+            art += `<rect x="10" y="12" width="16" height="42" rx="1" fill="#1e3a8a" stroke="#172554" stroke-width="1.2"/>`;
+          }
+        } else if (m === 10) {
+          // 10月 紅葉（朱色と黄金の楓・鹿の子模様の鹿・青短）
+          art += `<path d="M10,20 L20,12 L28,24 L40,14 L38,30 L48,38 L32,40 L26,52 L18,38 L6,36 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="1"/>`;
+          art += `<path d="M36,16 L43,10 L47,20 L54,23 L46,28 L43,35 L38,27 L31,26 Z" fill="#ea580c"/>`;
+          if (t === 'tane') {
+            // 紅葉に鹿
+            art += `<ellipse cx="30" cy="68" rx="13" ry="8" fill="#b45309" stroke="#18181b" stroke-width="1.2"/>`;
+            art += `<circle cx="26" cy="66" r="1.3" fill="#fef3c7"/><circle cx="33" cy="69" r="1.3" fill="#fef3c7"/><circle cx="30" cy="64" r="1.2" fill="#fef3c7"/>`;
+            art += `<path d="M22,62 L18,48 L14,44 M20,52 L24,46" stroke="#18181b" stroke-width="2" fill="none"/>`;
+            art += `<circle cx="18" cy="54" r="4" fill="#b45309"/>`;
+            art += `<path d="M22,76 L20,86 M36,76 L38,86" stroke="#78350f" stroke-width="2.5"/>`;
+          } else if (t === 'tanzaku') {
+            art += `<rect x="10" y="24" width="16" height="44" rx="1" fill="#1e3a8a" stroke="#172554" stroke-width="1.2"/>`;
+          }
+        } else if (m === 11) {
+          // 11月 柳（雨・柳の枝・小野道風の和傘と蛙・燕・短冊・雷）
+          art += `<path d="M10,4 Q20,40 12,88 M28,4 Q38,40 26,88 M48,4 Q54,40 44,88" stroke="#15803d" stroke-width="2.2" fill="none"/>`;
+          art += `<path d="M4,18 L56,18 M4,34 L56,34" stroke="#334155" stroke-width="0.6" stroke-dasharray="3 3"/>`;
+          if (t === 'hikari') {
+            // 柳に小野道風（和傘・着物・跳ねる蛙）
+            art += `<path d="M13,42 Q30,20 47,42 Z" fill="#dc2626" stroke="#18181b" stroke-width="1.2"/>`;
+            art += `<line x1="30" y1="22" x2="30" y2="54" stroke="#18181b" stroke-width="1.4"/>`;
+            art += `<rect x="22" y="42" width="16" height="28" rx="4" fill="#1e293b"/>`;
+            art += `<circle cx="30" cy="40" r="5" fill="#fde68a"/>`;
+            art += `<ellipse cx="46" cy="76" rx="5.5" ry="3.5" fill="#16a34a" stroke="#14532d" stroke-width="0.8"/>`;
+          } else if (t === 'tane') {
+            // 柳に燕
+            art += `<path d="M12,34 Q28,20 48,28 L34,36 L44,48 Q26,42 12,34 Z" fill="#18181b"/>`;
+            art += `<circle cx="30" cy="30" r="2.5" fill="#dc2626"/>`;
+          } else if (t === 'tanzaku') {
+            art += `<rect x="12" y="20" width="16" height="44" rx="1" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.2"/>`;
+          } else {
+            // 柳のカス（雷）
+            art += `<path d="M16,66 L26,48 L34,58 L46,38" stroke="#dc2626" stroke-width="2.8" fill="none"/>`;
+          }
+        } else if (m === 12) {
+          // 12月 桐（黒い桐の葉・紫の房花・五彩の鳳凰）
+          art += `<path d="M7,90 L53,90 L44,58 L16,58 Z" fill="#18181b"/>`;
+          art += `<circle cx="20" cy="46" r="6" fill="#4c1d95"/><circle cx="30" cy="42" r="6.5" fill="#5b21b6"/><circle cx="40" cy="46" r="6" fill="#4c1d95"/>`;
+          if (t === 'hikari') {
+            // 桐に鳳凰
+            art += `<path d="M10,28 Q30,6 50,28 Q39,39 30,30 Q21,39 10,28 Z" fill="#dc2626" stroke="#facc15" stroke-width="1.5"/>`;
+            art += `<circle cx="30" cy="23" r="5" fill="#facc15"/>`;
+            art += `<path d="M22,36 L14,50 M30,36 L30,52 M38,36 L46,50" stroke="#16a34a" stroke-width="2.6"/>`;
+          }
+        }
+
+        // 光・種の控えめな識別バッジ
+        if (t === 'hikari') {
+          art += `<circle cx="50" cy="11" r="5.5" fill="#facc15" stroke="#78350f" stroke-width="1"/><text x="50" y="14" text-anchor="middle" font-size="7.5" font-weight="900" fill="#78350f">光</text>`;
+        } else if (t === 'tane') {
+          art += `<circle cx="50" cy="11" r="5" fill="#ea580c" stroke="#fff" stroke-width="0.9"/><text x="50" y="14" text-anchor="middle" font-size="6.8" font-weight="900" fill="#fff">種</text>`;
+        }
+
+        return `<svg viewBox="0 0 60 92" class="w-full h-full block">${art}</svg>`;
+      }
+
+      // ============================================================
+      // 2. 花札48枚データ定義
+      // type: 'hikari' | 'tane' | 'tanzaku' | 'kasu'
+      // ============================================================
+      const MONTH_COLORS = {
+        1: '#166534', 2: '#be123c', 3: '#f472b6', 4: '#7e22ce',
+        5: '#1d4ed8', 6: '#db2777', 7: '#ea580c', 8: '#b45309',
+        9: '#ca8a04', 10: '#dc2626', 11: '#334155', 12: '#1e1b4b'
+      };
+      const MONTH_NAMES = {
+        1:'松', 2:'梅', 3:'桜', 4:'藤', 5:'菖蒲', 6:'牡丹',
+        7:'萩', 8:'芒', 9:'菊', 10:'紅葉', 11:'柳', 12:'桐'
+      };
+
+      function createDeck() {
+        const cards = [
+          // 1月 松
+          { id: 1, month: 1, type: 'hikari', tag: 'matsu_tsuru', name: '松に鶴' },
+          { id: 2, month: 1, type: 'tanzaku', tag: 'akatan', name: '松に赤短' },
+          { id: 3, month: 1, type: 'kasu', name: '松のカス' },
+          { id: 4, month: 1, type: 'kasu', name: '松のカス' },
+          // 2月 梅
+          { id: 5, month: 2, type: 'tane', tag: 'uguisu', name: '梅に鴬' },
+          { id: 6, month: 2, type: 'tanzaku', tag: 'akatan', name: '梅に赤短' },
+          { id: 7, month: 2, type: 'kasu', name: '梅のカス' },
+          { id: 8, month: 2, type: 'kasu', name: '梅のカス' },
+          // 3月 桜
+          { id: 9, month: 3, type: 'hikari', tag: 'sakura_maku', name: '桜に幕' },
+          { id: 10, month: 3, type: 'tanzaku', tag: 'akatan', name: '桜に赤短' },
+          { id: 11, month: 3, type: 'kasu', name: '桜のカス' },
+          { id: 12, month: 3, type: 'kasu', name: '桜のカス' },
+          // 4月 藤
+          { id: 13, month: 4, type: 'tane', name: '藤に不如帰' },
+          { id: 14, month: 4, type: 'tanzaku', tag: 'tan', name: '藤に短冊' },
+          { id: 15, month: 4, type: 'kasu', name: '藤のカス' },
+          { id: 16, month: 4, type: 'kasu', name: '藤のカス' },
+          // 5月 菖蒲
+          { id: 17, month: 5, type: 'tane', name: '菖蒲に八ツ橋' },
+          { id: 18, month: 5, type: 'tanzaku', tag: 'tan', name: '菖蒲に短冊' },
+          { id: 19, month: 5, type: 'kasu', name: '菖蒲のカス' },
+          { id: 20, month: 5, type: 'kasu', name: '菖蒲のカス' },
+          // 6月 牡丹
+          { id: 21, month: 6, type: 'tane', tag: 'chou', name: '牡丹に蝶' },
+          { id: 22, month: 6, type: 'tanzaku', tag: 'aotan', name: '牡丹に青短' },
+          { id: 23, month: 6, type: 'kasu', name: '牡丹のカス' },
+          { id: 24, month: 6, type: 'kasu', name: '牡丹のカス' },
+          // 7月 萩
+          { id: 25, month: 7, type: 'tane', tag: 'inoshishi', name: '萩に猪' },
+          { id: 26, month: 7, type: 'tanzaku', tag: 'tan', name: '萩に短冊' },
+          { id: 27, month: 7, type: 'kasu', name: '萩のカス' },
+          { id: 28, month: 7, type: 'kasu', name: '萩のカス' },
+          // 8月 芒
+          { id: 29, month: 8, type: 'hikari', tag: 'susuki_tsuki', name: '芒に月' },
+          { id: 30, month: 8, type: 'tane', name: '芒に雁' },
+          { id: 31, month: 8, type: 'kasu', name: '芒のカス' },
+          { id: 32, month: 8, type: 'kasu', name: '芒のカス' },
+          // 9月 菊
+          { id: 33, month: 9, type: 'tane', tag: 'sakazuki', name: '菊に盃' },
+          { id: 34, month: 9, type: 'tanzaku', tag: 'aotan', name: '菊に青短' },
+          { id: 35, month: 9, type: 'kasu', name: '菊のカス' },
+          { id: 36, month: 9, type: 'kasu', name: '菊のカス' },
+          // 10月 紅葉
+          { id: 37, month: 10, type: 'tane', tag: 'shika', name: '紅葉に鹿' },
+          { id: 38, month: 10, type: 'tanzaku', tag: 'aotan', name: '紅葉に青短' },
+          { id: 39, month: 10, type: 'kasu', name: '紅葉のカス' },
+          { id: 40, month: 10, type: 'kasu', name: '紅葉のカス' },
+          // 11月 柳（雨）
+          { id: 41, month: 11, type: 'hikari', tag: 'ame', name: '柳に小野道風' },
+          { id: 42, month: 11, type: 'tane', name: '柳に燕' },
+          { id: 43, month: 11, type: 'tanzaku', tag: 'tan', name: '柳に短冊' },
+          { id: 44, month: 11, type: 'kasu', name: '柳のカス' },
+          // 12月 桐
+          { id: 45, month: 12, type: 'hikari', tag: 'kiri_houou', name: '桐に鳳凰' },
+          { id: 46, month: 12, type: 'kasu', name: '桐のカス' },
+          { id: 47, month: 12, type: 'kasu', name: '桐のカス' },
+          { id: 48, month: 12, type: 'kasu', name: '桐のカス' }
+        ];
+        return cards;
+      }
+
+      // ============================================================
+      // 4. 役判定エンジン
+      // ============================================================
+      function evaluateYaku(captured) {
+        const hikari = captured.filter(c => c.type === 'hikari');
+        const tane = captured.filter(c => c.type === 'tane');
+        const tanzaku = captured.filter(c => c.type === 'tanzaku');
+        const kasu = captured.filter(c => c.type === 'kasu');
+        const hasTag = t => captured.some(c => c.tag === t);
+
+        const yaku = [];
+        // 光系
+        if (hikari.length === 5) yaku.push({ name: '五光', pts: 10 });
+        else if (hikari.length === 4) {
+          if (hasTag('ame')) yaku.push({ name: '雨四光', pts: 7 });
+          else yaku.push({ name: '四光', pts: 8 });
+        } else if (hikari.length === 3 && !hasTag('ame')) {
+          yaku.push({ name: '三光', pts: 5 });
+        }
+        // 猪鹿蝶
+        if (hasTag('inoshishi') && hasTag('shika') && hasTag('chou')) {
+          yaku.push({ name: '猪鹿蝶', pts: 5 + Math.max(0, tane.length - 3) });
+        }
+        // 花見・月見
+        if (hasTag('sakura_maku') && hasTag('sakazuki')) yaku.push({ name: '花見で一杯', pts: 5 });
+        if (hasTag('susuki_tsuki') && hasTag('sakazuki')) yaku.push({ name: '月見で一杯', pts: 5 });
+        // 赤短・青短
+        const akatanCount = captured.filter(c => c.tag === 'akatan').length;
+        const aotanCount = captured.filter(c => c.tag === 'aotan').length;
+        if (akatanCount === 3) yaku.push({ name: '赤短', pts: 5 + Math.max(0, tanzaku.length - 3) });
+        if (aotanCount === 3) yaku.push({ name: '青短', pts: 5 + Math.max(0, tanzaku.length - 3) });
+        // タネ・短冊・カス
+        if (tane.length >= 5) yaku.push({ name: `タネ (${tane.length}枚)`, pts: 1 + (tane.length - 5) });
+        if (tanzaku.length >= 5) yaku.push({ name: `短冊 (${tanzaku.length}枚)`, pts: 1 + (tanzaku.length - 5) });
+        if (kasu.length >= 10) yaku.push({ name: `カス (${kasu.length}枚)`, pts: 1 + (kasu.length - 10) });
+
+        const rawPts = yaku.reduce((s, y) => s + y.pts, 0);
+        return { yaku, rawPts };
+      }
+
+      // ============================================================
+      // 5. ゲーム状態管理
+      // ============================================================
+      const state = {
+        rule: 'koikoi', // 'koikoi' | 'hachihachi'
+        mode: 'cpu',    // 'cpu' | 'passplay'
+        maxRounds: 6,
+        difficulty: 'normal',
+        round: 1,
+        oya: 'player', // 'player' | 'cpu' (passplay時は player=1P, cpu=2P)
+        turn: 'player',
+        phase: 'idle', // 'hand_select' | 'field_select' | 'deck_field_select' | 'koikoi_choice' | 'busy'
+        deck: [],
+        field: [],
+        hands: { player: [], cpu: [] },
+        captured: { player: [], cpu: [] },
+        scores: { player: 0, cpu: 0 },
+        koikoi: { player: false, cpu: false },
+        lastYakuPts: { player: 0, cpu: 0 },
+        selectedHandCard: null,
+        pendingDeckCard: null
+      };
+
+      const $ = id => document.getElementById(id);
+
+      function actorName(actor) {
+        if (state.mode === 'passplay') return actor === 'player' ? '1P' : '2P';
+        return actor === 'player' ? 'あなた' : 'CPU';
+      }
+
+      function unitLabel() {
+        return state.rule === 'hachihachi' ? '貫' : '文';
+      }
+
+      function calcHachihachi(captured) {
+        let cardPts = 0;
+        captured.forEach(c => {
+          if (c.type === 'hikari') cardPts += 20;
+          else if (c.type === 'tane') cardPts += 10;
+          else if (c.type === 'tanzaku') cardPts += 5;
+          else cardPts += 1;
+        });
+        const yRes = evaluateYaku(captured);
+        const bonus = [];
+        yRes.yaku.forEach(y => {
+          if (y.name === '五光') bonus.push({ name: '五光', pts: 100 });
+          else if (y.name === '四光') bonus.push({ name: '四光', pts: 80 });
+          else if (y.name === '雨四光') bonus.push({ name: '雨四光', pts: 70 });
+          else if (y.name === '三光') bonus.push({ name: '三光', pts: 50 });
+          else if (y.name.startsWith('赤短')) bonus.push({ name: '赤短', pts: 50 });
+          else if (y.name.startsWith('青短')) bonus.push({ name: '青短', pts: 50 });
+          else if (y.name.startsWith('猪鹿蝶')) bonus.push({ name: '猪鹿蝶', pts: 50 });
+          else if (y.name === '花見で一杯') bonus.push({ name: '花見で一杯', pts: 30 });
+          else if (y.name === '月見で一杯') bonus.push({ name: '月見で一杯', pts: 30 });
+        });
+        const bonusPts = bonus.reduce((s, b) => s + b.pts, 0);
+        return { cardPts, bonus, bonusPts, net: cardPts + bonusPts - 88 };
+      }
+
+      function openPassCover(nextActor, cb) {
+        $('pass-cover-title').textContent = `${actorName(nextActor)} の番です`;
+        $('pass-cover-modal').classList.remove('hidden');
+        $('btn-pass-ready').onclick = () => {
+          $('pass-cover-modal').classList.add('hidden');
+          cb();
+        };
+      }
+
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      let toastTimer = null;
+      function showToast(msg, ms = 1800) {
+        const el = $('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), ms);
+      }
+
+      function createCardEl(card, sizeClass = '') {
+        const el = document.createElement('div');
+        el.className = 'hana-card' + (sizeClass ? ' ' + sizeClass : '');
+        el.title = `${card.month}月 ${card.name}`;
+        el.innerHTML = `<span class="month-badge">${card.month}</span>${getCardSvg(card)}`;
+        return el;
+      }
+      window.createCardEl = createCardEl;
+      function renderCaptured(containerId, cards) {
+        const el = $(containerId);
+        if (!el) return;
+        el.innerHTML = '';
+        const groups = [
+          { label: '光', items: cards.filter(c => c.type === 'hikari') },
+          { label: '種', items: cards.filter(c => c.type === 'tane') },
+          { label: '短', items: cards.filter(c => c.type === 'tanzaku') },
+          { label: '粕', items: cards.filter(c => c.type === 'kasu') }
+        ];
+        groups.forEach(g => {
+          if (g.items.length === 0) return;
+          const wrap = document.createElement('div');
+          wrap.className = 'pile-group bg-black/25 rounded px-1 py-0.5';
+          g.items.forEach(c => wrap.appendChild(createCardEl(c, 'tiny')));
+          el.appendChild(wrap);
+        });
+      }
+
+      function renderAll() {
+        $('month-indicator').textContent = `${state.round}月 / ${state.maxRounds}月`;
+        const isPass = state.mode === 'passplay';
+        $('turn-indicator').textContent = `${actorName(state.turn)}の番`;
+        $('player-name-label').textContent = actorName('player');
+        $('cpu-name-label').textContent = actorName('cpu');
+        $('player-unit-label').textContent = unitLabel();
+        $('cpu-unit-label').textContent = unitLabel();
+        $('player-score').textContent = state.scores.player;
+        $('cpu-score').textContent = state.scores.cpu;
+        $('deck-count').textContent = state.deck.length;
+
+        const viewer = isPass ? state.turn : 'player';
+        const opponent = viewer === 'player' ? 'cpu' : 'player';
+
+        $('player-oya-badge').classList.toggle('hidden', state.oya !== 'player');
+        $('cpu-oya-badge').classList.toggle('hidden', state.oya !== 'cpu');
+        $('player-koikoi-badge').classList.toggle('hidden', !state.koikoi.player);
+        $('cpu-koikoi-badge').classList.toggle('hidden', !state.koikoi.cpu);
+
+        // 相手手札（裏向き）
+        const cpuHandEl = $('cpu-hand');
+        cpuHandEl.innerHTML = '';
+        state.hands[opponent].forEach(() => {
+          const b = document.createElement('div');
+          b.className = 'hana-card small back';
+          cpuHandEl.appendChild(b);
+        });
+
+        // 場札
+        const fieldEl = $('field-cards');
+        fieldEl.innerHTML = '';
+        const matchMonth =
+          state.phase === 'field_select' && state.selectedHandCard ? state.selectedHandCard.month :
+          state.phase === 'deck_field_select' && state.pendingDeckCard ? state.pendingDeckCard.month :
+          null;
+
+        state.field.forEach(card => {
+          const el = createCardEl(card);
+          if (matchMonth === card.month) {
+            el.classList.add('match-glow', 'selectable');
+            el.onclick = () => onFieldCardClick(card);
+          }
+          fieldEl.appendChild(el);
+        });
+
+        // 現在の操作プレイヤー手札
+        const handEl = $('player-hand');
+        handEl.innerHTML = '';
+        const sortedHand = [...state.hands[viewer]].sort((a, b) => a.month - b.month || a.id - b.id);
+        sortedHand.forEach(card => {
+          const el = createCardEl(card);
+          const hasMatch = state.field.some(f => f.month === card.month);
+          if (state.turn === viewer && (state.phase === 'hand_select' || state.phase === 'field_select')) {
+            el.classList.add('selectable');
+            if (hasMatch && state.phase === 'hand_select') el.classList.add('can-pair');
+            if (state.selectedHandCard && state.selectedHandCard.id === card.id) el.classList.add('selected');
+            el.onclick = () => onPlayerHandClick(card);
+          }
+          handEl.appendChild(el);
+        });
+
+        renderCaptured('player-captured', state.captured.player);
+        renderCaptured('cpu-captured', state.captured.cpu);
+        updateStatusText();
+      }
+      function updateStatusText() {
+        const m = $('status-main');
+        const s = $('status-sub');
+        if (state.mode === 'cpu' && state.turn === 'cpu') {
+          m.textContent = 'CPUが考えています…';
+          s.textContent = 'しばらくお待ちください';
+        } else if (state.phase === 'hand_select') {
+          m.textContent = `${actorName(state.turn)}：手札を選んでください`;
+          s.textContent = '場に同じ月がある札は黄色く光ります';
+        } else if (state.phase === 'field_select') {
+          m.textContent = '取る場札を選んでください';
+          s.textContent = '青く光っている札をクリック';
+        } else if (state.phase === 'deck_field_select') {
+          m.textContent = `めくった札：${state.pendingDeckCard.month}月`;
+          s.textContent = '取る場札を選んでください';
+        } else {
+          m.textContent = '進行中…';
+          s.textContent = '';
+        }
+      }
+
+      // ============================================================
+      // 6. ラウンド開始 & ターン進行
+      // ============================================================
+      function startRound() {
+        state.deck = shuffle(createDeck());
+        state.hands.player = state.deck.splice(0, 8);
+        state.hands.cpu = state.deck.splice(0, 8);
+        state.field = state.deck.splice(0, 8);
+        state.captured.player = [];
+        state.captured.cpu = [];
+        state.koikoi.player = false;
+        state.koikoi.cpu = false;
+        state.lastYakuPts.player = 0;
+        state.lastYakuPts.cpu = 0;
+        state.selectedHandCard = null;
+        state.pendingDeckCard = null;
+        state.turn = state.oya;
+        state.phase = (state.mode === 'passplay' || state.turn === 'player') ? 'hand_select' : 'busy';
+        renderAll();
+        showToast(`${state.round}月 スタート！（${actorName(state.oya)}が親）`);
+        if (state.mode === 'passplay') {
+          openPassCover(state.turn, () => renderAll());
+        } else if (state.turn === 'cpu') {
+          setTimeout(cpuTurn, 850);
+        }
+      }
+
+      function removeCard(arr, card) {
+        const idx = arr.findIndex(c => c.id === card.id);
+        if (idx >= 0) arr.splice(idx, 1);
+      }
+
+      function onPlayerHandClick(card) {
+        const active = state.mode === 'passplay' ? state.turn : 'player';
+        if (state.turn !== active || (state.phase !== 'hand_select' && state.phase !== 'field_select')) return;
+        const matches = state.field.filter(f => f.month === card.month);
+        playSfx('snap');
+
+        if (matches.length === 2) {
+          state.selectedHandCard = card;
+          state.phase = 'field_select';
+          renderAll();
+          return;
+        }
+
+        // 0枚, 1枚, 3枚(総取り)は即実行
+        state.selectedHandCard = null;
+        state.phase = 'busy';
+        executePlayCard(active, card, matches.length === 3 ? matches : matches.slice(0, 1));
+      }
+
+      function onFieldCardClick(fieldCard) {
+        const active = state.mode === 'passplay' ? state.turn : 'player';
+        if (state.phase === 'field_select' && state.selectedHandCard) {
+          const handCard = state.selectedHandCard;
+          state.selectedHandCard = null;
+          state.phase = 'busy';
+          executePlayCard(active, handCard, [fieldCard]);
+        } else if (state.phase === 'deck_field_select' && state.pendingDeckCard) {
+          const deckCard = state.pendingDeckCard;
+          state.pendingDeckCard = null;
+          state.phase = 'busy';
+          finishDeckDraw(active, deckCard, [fieldCard]);
+        }
+      }
+
+      function executePlayCard(actor, handCard, matchedFieldCards) {
+        removeCard(state.hands[actor], handCard);
+        if (matchedFieldCards.length > 0) {
+          playSfx('match');
+          matchedFieldCards.forEach(fc => removeCard(state.field, fc));
+          state.captured[actor].push(handCard, ...matchedFieldCards);
+        } else {
+          state.field.push(handCard);
+        }
+        renderAll();
+
+        // 山札をめくる
+        setTimeout(() => {
+          if (state.deck.length === 0) {
+            afterTurnActions(actor);
+            return;
+          }
+          const drawn = state.deck.shift();
+          const matches = state.field.filter(f => f.month === drawn.month);
+          showToast(`${actorName(actor)}の山札：${drawn.month}月 ${drawn.name}`, 1200);
+
+          if (matches.length === 2 && (actor === 'player' || state.mode === 'passplay')) {
+            state.pendingDeckCard = drawn;
+            state.phase = 'deck_field_select';
+            renderAll();
+            return;
+          }
+
+          let chosen = [];
+          if (matches.length === 3) chosen = matches;
+          else if (matches.length === 1) chosen = [matches[0]];
+          else if (matches.length === 2 && actor === 'cpu' && state.mode === 'cpu') {
+            chosen = [matches.sort((a, b) => cardValue(b) - cardValue(a))[0]];
+          }
+          finishDeckDraw(actor, drawn, chosen);
+        }, 480);
+      }
+
+      function finishDeckDraw(actor, drawnCard, matchedFieldCards) {
+        if (matchedFieldCards.length > 0) {
+          playSfx('match');
+          matchedFieldCards.forEach(fc => removeCard(state.field, fc));
+          state.captured[actor].push(drawnCard, ...matchedFieldCards);
+        } else {
+          state.field.push(drawnCard);
+        }
+        renderAll();
+        setTimeout(() => afterTurnActions(actor), 420);
+      }
+
+      function afterTurnActions(actor) {
+        const isLastCards = state.hands.player.length === 0 && state.hands.cpu.length === 0;
+
+        // はちはち：全手札を出し切ってから精算
+        if (state.rule === 'hachihachi') {
+          if (isLastCards) {
+            endRoundHachihachi();
+            return;
+          }
+        } else {
+          // こいこい
+          const res = evaluateYaku(state.captured[actor]);
+          const isNewYaku = res.rawPts > state.lastYakuPts[actor];
+          const noCardsLeft = state.hands[actor].length === 0;
+
+          if (isNewYaku) {
+            state.lastYakuPts[actor] = res.rawPts;
+            playSfx('yaku');
+
+            if (noCardsLeft) {
+              endRound(actor, res);
+              return;
+            }
+
+            if (actor === 'player' || state.mode === 'passplay') {
+              openKoikoiModal(res, actor);
+              return;
+            } else {
+              const wantKoikoi =
+                state.difficulty === 'hard'
+                  ? (res.rawPts < 5 && state.hands.cpu.length >= 3)
+                  : (res.rawPts < 4 && state.hands.cpu.length >= 4 && Math.random() < 0.45);
+              if (wantKoikoi) {
+                state.koikoi.cpu = true;
+                playSfx('koikoi');
+                showToast('CPU：こいこい！', 1600);
+                renderAll();
+              } else {
+                endRound('cpu', res);
+                return;
+              }
+            }
+          }
+
+          if (isLastCards) {
+            endRound(null, null);
+            return;
+          }
+        }
+
+        // ターン交代
+        const nextActor = actor === 'player' ? 'cpu' : 'player';
+        state.turn = nextActor;
+        state.phase = (state.mode === 'passplay' || nextActor === 'player') ? 'hand_select' : 'busy';
+        renderAll();
+        if (state.mode === 'passplay') {
+          openPassCover(nextActor, () => renderAll());
+        } else if (nextActor === 'cpu') {
+          setTimeout(cpuTurn, 800);
+        }
+      }
+
+      function openKoikoiModal(res, actor = 'player') {
+        state.phase = 'koikoi_choice';
+        const listEl = $('koikoi-yaku-list');
+        listEl.innerHTML = res.yaku.map(y => `
+          <div class="flex justify-between bg-black/30 px-3 py-1.5 rounded-xl text-sm font-extrabold">
+            <span>${y.name}</span><span class="text-amber-300">${y.pts}文</span>
+          </div>
+        `).join('');
+        $('koikoi-total-pts').textContent = res.rawPts >= 7 ? `${res.rawPts} (7文以上×2倍)` : res.rawPts;
+        $('koikoi-modal').classList.remove('hidden');
+
+        $('btn-koikoi').onclick = () => {
+          $('koikoi-modal').classList.add('hidden');
+          state.koikoi[actor] = true;
+          playSfx('koikoi');
+          showToast(`${actorName(actor)}：こいこい！`, 1600);
+          const nextActor = actor === 'player' ? 'cpu' : 'player';
+          state.turn = nextActor;
+          state.phase = (state.mode === 'passplay' || nextActor === 'player') ? 'hand_select' : 'busy';
+          renderAll();
+          if (state.mode === 'passplay') {
+            openPassCover(nextActor, () => renderAll());
+          } else if (nextActor === 'cpu') {
+            setTimeout(cpuTurn, 800);
+          }
+        };
+        $('btn-shobu').onclick = () => {
+          $('koikoi-modal').classList.add('hidden');
+          endRound(actor, res);
+        };
+      }
+
+      function endRoundHachihachi() {
+        state.phase = 'busy';
+        const p = calcHachihachi(state.captured.player);
+        const c = calcHachihachi(state.captured.cpu);
+        state.scores.player += p.net;
+        state.scores.cpu += c.net;
+        const winner = p.net > c.net ? 'player' : c.net > p.net ? 'cpu' : state.oya;
+        state.oya = winner;
+
+        playSfx('yaku');
+        $('round-title').textContent = `${state.round}月 はちはち精算`;
+        $('round-yaku-list').innerHTML = `
+          <div class="bg-black/30 p-3 rounded-xl text-left space-y-1">
+            <div class="flex justify-between font-black text-sky-300"><span>${actorName('player')}</span><span>${p.net >= 0 ? '+' : ''}${p.net}貫</span></div>
+            <div class="text-[11px] text-emerald-100/80">札点 ${p.cardPts}点 ＋ 役 ${p.bonusPts}点 − 88点</div>
+          </div>
+          <div class="bg-black/30 p-3 rounded-xl text-left space-y-1">
+            <div class="flex justify-between font-black text-rose-300"><span>${actorName('cpu')}</span><span>${c.net >= 0 ? '+' : ''}${c.net}貫</span></div>
+            <div class="text-[11px] text-emerald-100/80">札点 ${c.cardPts}点 ＋ 役 ${c.bonusPts}点 − 88点</div>
+          </div>
+        `;
+        $('round-pts-summary').textContent = p.net === c.net ? '引き分け！' : `${actorName(winner)} がこの月を制した！`;
+
+        const isLast = state.round >= state.maxRounds;
+        $('btn-next-round').textContent = isLast ? '結果を見る' : `次の月（${state.round + 1}月）へ`;
+        $('round-modal').classList.remove('hidden');
+        renderAll();
+      }
+
+      function endRound(winner, res) {
+        state.phase = 'busy';
+        if (!winner) {
+          $('round-title').textContent = '引き分け（流れ）';
+          $('round-yaku-list').innerHTML = '<div class="text-emerald-100/90 font-bold">お互いに役が成立しませんでした。</div>';
+          $('round-pts-summary').textContent = '得点変動なし';
+        } else {
+          const mult = res.rawPts >= 7 ? 2 : 1;
+          const totalPts = res.rawPts * mult;
+          state.scores[winner] += totalPts;
+          state.oya = winner;
+
+          $('round-title').textContent = `🎉 ${actorName(winner)} のあがり！`;
+          $('round-yaku-list').innerHTML = res.yaku.map(y => `
+            <div class="flex justify-between bg-black/30 px-3 py-1.5 rounded-xl font-extrabold">
+              <span>${y.name}</span><span class="text-amber-300">${y.pts}文</span>
+            </div>
+          `).join('');
+          $('round-pts-summary').textContent = `${actorName(winner)}に +${totalPts}文${mult === 2 ? '（×2倍）' : ''}`;
+        }
+
+        const isLast = state.round >= state.maxRounds;
+        $('btn-next-round').textContent = isLast ? '結果を見る' : `次の月（${state.round + 1}月）へ`;
+        $('round-modal').classList.remove('hidden');
+        renderAll();
+      }
+
+      function showFinalResult() {
+        const p = state.scores.player;
+        const c = state.scores.cpu;
+        const u = unitLabel();
+        $('final-winner').textContent = p > c ? `🏆 ${actorName('player')} の優勝！` : p < c ? `🏆 ${actorName('cpu')} の優勝！` : '引き分け！';
+        $('final-player-score').textContent = `${p} ${u}`;
+        $('final-cpu-score').textContent = `${c} ${u}`;
+        $('final-modal').classList.remove('hidden');
+      }
+
+      // ============================================================
+      // 7. CPU AI
+      // ============================================================
+      function cardValue(c) {
+        if (c.type === 'hikari') return 20;
+        if (c.type === 'tane') return 10;
+        if (c.type === 'tanzaku') return 6;
+        return 1;
+      }
+
+      function cpuTurn() {
+        if (state.turn !== 'cpu' || state.hands.cpu.length === 0) return;
+        const hand = state.hands.cpu;
+        let bestHand = hand[0];
+        let bestMatch = [];
+        let bestScore = -999;
+
+        hand.forEach(hc => {
+          const matches = state.field.filter(fc => fc.month === hc.month);
+          let score = 0;
+          let picked = [];
+          if (matches.length > 0) {
+            const target = matches.length === 3 ? matches : [matches.sort((a, b) => cardValue(b) - cardValue(a))[0]];
+            picked = target;
+            score = cardValue(hc) + target.reduce((s, x) => s + cardValue(x), 0) + 10;
+          } else {
+            score = -cardValue(hc);
+          }
+          if (state.difficulty === 'easy') score += Math.random() * 14;
+          if (score > bestScore) {
+            bestScore = score;
+            bestHand = hc;
+            bestMatch = picked;
+          }
+        });
+
+        playSfx('snap');
+        executePlayCard('cpu', bestHand, bestMatch);
+      }
+      function updateHomeExpansion() {
+        const rulePicked = Boolean(homeSelected.rule);
+        const modePicked = rulePicked && Boolean(homeSelected.mode);
+        const isHachi = state.rule === 'hachihachi';
+        const isPass = state.mode === 'passplay';
+        const isOnline = state.mode === 'online';
+
+        $('home-step-rule').classList.remove('hidden');
+        if ($('home-step-mode')) $('home-step-mode').classList.toggle('hidden', !rulePicked);
+        if ($('home-step-detail')) $('home-step-detail').classList.toggle('hidden', !modePicked);
+        $('btn-start').classList.toggle('hidden', !modePicked || isOnline);
+        if ($('online-entry-box')) $('online-entry-box').classList.toggle('hidden', !isOnline);
+        const activeRuleCls = isHachi
+          ? 'bg-gradient-to-br from-rose-300 via-rose-400 to-rose-600 text-slate-950 border-2 border-rose-100 shadow-[0_0_24px_rgba(244,63,94,0.45)]'
+          : 'bg-gradient-to-br from-amber-200 via-amber-400 to-amber-600 text-slate-950 border-2 border-amber-100 shadow-[0_0_24px_rgba(251,191,36,0.45)]';
+        document.querySelectorAll('#rule-selector .opt-btn').forEach(b => {
+          const active = b.dataset.rule === homeSelected.rule;
+          b.className = 'opt-btn btn-toy relative overflow-hidden p-3.5 rounded-2xl text-left min-h-[108px] ' + (active
+            ? activeRuleCls
+            : 'bg-black/45 hover:bg-black/55 border-2 border-white/15 text-emerald-100/90');
+        });
+        const activeModeCls = isOnline
+          ? 'bg-gradient-to-r from-violet-300 via-fuchsia-400 to-purple-500 text-slate-950 border border-violet-100 shadow-[0_0_16px_rgba(167,139,250,0.45)]'
+          : isPass
+            ? 'bg-gradient-to-r from-sky-300 via-sky-400 to-blue-500 text-slate-950 border border-sky-100 shadow-[0_0_16px_rgba(56,189,248,0.45)]'
+            : 'bg-gradient-to-r from-amber-200 via-amber-400 to-amber-500 text-slate-950 border border-amber-100 shadow-[0_0_16px_rgba(251,191,36,0.45)]';
+        document.querySelectorAll('#mode-selector .opt-btn').forEach(b => {
+          const active = b.dataset.mode === homeSelected.mode;
+          b.className = 'opt-btn btn-toy relative overflow-hidden px-3 py-2.5 rounded-xl text-left flex items-center gap-2.5 ' + (active
+            ? activeModeCls
+            : 'bg-black/40 hover:bg-black/55 border border-white/15 text-emerald-100/90');
+        });
+
+        // ページ全体（ホーム画面のフェルト・チップ・開始ボタン）の雰囲気を切り替え
+        const felt = document.querySelector('#home-screen .felt-table');
+        if (felt) {
+          if (isHachi && isPass) {
+            felt.style.backgroundImage = 'radial-gradient(circle at 50% 35%, rgba(190, 24, 93, 0.36) 0%, rgba(30, 27, 75, 0.94) 76%, rgba(15, 23, 42, 0.99) 100%)';
+          } else if (isHachi) {
+            felt.style.backgroundImage = 'radial-gradient(circle at 50% 35%, rgba(185, 28, 28, 0.36) 0%, rgba(69, 10, 10, 0.94) 76%, rgba(28, 10, 10, 0.99) 100%)';
+          } else if (isPass) {
+            felt.style.backgroundImage = 'radial-gradient(circle at 50% 35%, rgba(2, 132, 199, 0.34) 0%, rgba(12, 74, 110, 0.94) 76%, rgba(8, 47, 73, 0.99) 100%)';
+          } else {
+            felt.style.backgroundImage = '';
+          }
+        }
+
+        const ruleLabel = isHachi ? 'はちはち' : 'こいこい';
+        const modeLabel = isOnline ? 'オンライン対戦' : (isPass ? '1台交代対戦' : 'CPU対戦');
+        if ($('selected-rule-chip')) $('selected-rule-chip').textContent = ruleLabel;
+        if ($('detail-rule-chip')) $('detail-rule-chip').textContent = ruleLabel;
+        if ($('detail-mode-chip')) $('detail-mode-chip').textContent = modeLabel;
+        if ($('selected-rule-chip')) {
+          $('selected-rule-chip').className = isHachi
+            ? 'px-2 py-0.5 rounded-full bg-rose-400/25 border border-rose-300/50 text-rose-100 text-[10px] font-black'
+            : 'px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[10px] font-black';
+        }
+        if ($('detail-rule-chip') && $('selected-rule-chip')) $('detail-rule-chip').className = $('selected-rule-chip').className;
+        if ($('detail-mode-chip')) {
+          $('detail-mode-chip').className = isOnline
+            ? 'px-2 py-0.5 rounded-full bg-violet-400/25 border border-violet-300/50 text-violet-100 text-[10px] font-black'
+            : isPass
+              ? 'px-2 py-0.5 rounded-full bg-sky-400/25 border border-sky-300/50 text-sky-100 text-[10px] font-black'
+              : 'px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[10px] font-black';
+        }
+        if ($('diff-box')) $('diff-box').classList.toggle('hidden', isPass || isOnline);
+        if ($('home-subtitle')) {
+          $('home-subtitle').innerHTML = isHachi
+            ? '手札8枚を出し切り、基準88点との差と役ボーナスを競う本格勝負！'
+            : '同じ月の札を合わせて役を作ろう！<br class="sm:hidden">「こいこい」で一発逆転を狙える定番勝負。';
+        }
+
+        const startBtn = $('btn-start');
+        if (startBtn) {
+          startBtn.textContent = isPass ? '👥 2人で対局をはじめる' : '🎴 対局をはじめる';
+          startBtn.className = 'btn-toy px-10 py-3.5 rounded-2xl text-slate-950 font-black text-lg shadow-lg border-2 ' + (
+            isHachi
+              ? 'bg-gradient-to-b from-rose-300 to-rose-500 border-rose-100'
+              : isPass
+                ? 'bg-gradient-to-b from-sky-300 to-sky-500 border-sky-100'
+                : 'bg-gradient-to-b from-amber-300 to-amber-500 border-amber-100'
+          );
+        }
+
+        // ページ内イラストバナー（こいこい / はちはち で完全に差別化）
+        const ruleHero = $('rule-hero-art');
+        if (ruleHero) {
+          if (isHachi) {
+            ruleHero.className = 'w-full rounded-2xl overflow-hidden border-2 border-rose-400/55 bg-gradient-to-r from-rose-950 via-[#2a0910] to-amber-950/90 shadow-[0_0_24px_rgba(244,63,94,0.28)]';
+            ruleHero.innerHTML = `
+              <div class="relative flex items-center justify-between gap-3 px-4 py-3 overflow-hidden">
+                <svg class="w-28 sm:w-36 h-16 sm:h-20 shrink-0" viewBox="0 0 140 80">
+                  <path d="M0,65 Q70,35 140,65 L140,80 L0,80 Z" fill="#7f1d1d" opacity="0.45"/>
+                  <rect x="18" y="14" width="28" height="44" rx="4" transform="rotate(-18 32 36)" fill="#18181b" stroke="#facc15" stroke-width="2"/>
+                  <rect x="44" y="10" width="28" height="44" rx="4" transform="rotate(-4 58 32)" fill="#991b1b" stroke="#fef08a" stroke-width="2"/>
+                  <rect x="70" y="16" width="28" height="44" rx="4" transform="rotate(14 84 38)" fill="#450a0a" stroke="#fb7185" stroke-width="2"/>
+                  <circle cx="58" cy="34" r="14" fill="#facc15" stroke="#7f1d1d" stroke-width="2"/>
+                  <text x="58" y="39" text-anchor="middle" font-size="13" font-weight="900" fill="#7f1d1d">88</text>
+                </svg>
+                <div class="flex-1 text-right">
+                  <span class="inline-block px-2 py-0.5 rounded-full bg-rose-500/30 border border-rose-300/60 text-rose-100 text-[10px] font-black tracking-widest">真剣勝負・はちはち</span>
+                  <div class="text-base sm:text-lg font-black text-amber-200 mt-1 leading-tight">基準88点との差を奪い合え！</div>
+                  <div class="text-[10px] sm:text-xs font-bold text-rose-100/85 mt-0.5">手札を出し切って「札点＋役ボーナス−88点」を精算</div>
+                </div>
+              </div>`;
+          } else {
+            ruleHero.className = 'w-full rounded-2xl overflow-hidden border-2 border-amber-300/50 bg-gradient-to-r from-emerald-950 via-[#0d2f22] to-amber-950/85 shadow-[0_0_24px_rgba(251,191,36,0.25)]';
+            ruleHero.innerHTML = `
+              <div class="relative flex items-center justify-between gap-3 px-4 py-3 overflow-hidden">
+                <svg class="w-28 sm:w-36 h-16 sm:h-20 shrink-0" viewBox="0 0 140 80">
+                  <circle cx="48" cy="30" r="22" fill="#dc2626"/>
+                  <circle cx="48" cy="30" r="16" fill="#fef08a" opacity="0.22"/>
+                  <path d="M4,74 L30,44 L48,74 Z" fill="#14532d"/>
+                  <path d="M28,74 L54,38 L78,74 Z" fill="#166534"/>
+                  <path d="M74,56 Q90,42 108,48 Q98,58 84,59 Z" fill="#ffffff" stroke="#18181b" stroke-width="1"/>
+                  <circle cx="82" cy="40" r="2.2" fill="#dc2626"/>
+                  <circle cx="18" cy="20" r="4" fill="#fbcfe8"/><circle cx="116" cy="18" r="4" fill="#f9a8d4"/><circle cx="126" cy="34" r="3" fill="#fbcfe8"/>
+                </svg>
+                <div class="flex-1 text-right">
+                  <span class="inline-block px-2 py-0.5 rounded-full bg-amber-400/25 border border-amber-300/60 text-amber-100 text-[10px] font-black tracking-widest">雅・定番・こいこい</span>
+                  <div class="text-base sm:text-lg font-black text-amber-200 mt-1 leading-tight">「こいこい」で一発逆転！</div>
+                  <div class="text-[10px] sm:text-xs font-bold text-emerald-100/85 mt-0.5">同じ月の札を合わせて役を作り、勝負か続行かを選べる</div>
+                </div>
+              </div>`;
+          }
+        }
+
+        // 対戦モード別ビジュアル案内バナー（CPU対戦 / 1台交代対戦 で大きく変化）
+        const modeBanner = $('mode-visual-banner');
+        if (modeBanner) {
+          if (isOnline) {
+            modeBanner.className = 'relative z-10 rounded-2xl p-3 border-2 border-violet-400/55 bg-gradient-to-r from-violet-950/90 via-purple-950/85 to-fuchsia-950/90 flex items-center justify-between gap-3 text-[11px] font-bold text-violet-100 shadow-[0_0_20px_rgba(167,139,250,0.24)]';
+            modeBanner.innerHTML = `
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-12 h-12 rounded-2xl bg-violet-500/25 border border-violet-300/60 flex items-center justify-center text-2xl shrink-0">🌐</div>
+                <div class="min-w-0">
+                  <div class="text-xs font-black text-violet-200">🌐 オンライン通信対戦モード</div>
+                  <div class="text-[10px] text-violet-100/85 mt-0.5">部屋（特別モーダル）で名前・ルール・月数を設定して対戦！</div>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-violet-400/25 border border-violet-300/50 text-violet-100 text-[10px] font-black shrink-0">通信2人</span>`;
+          } else if (isPass) {
+            modeBanner.className = 'relative z-10 rounded-2xl p-3 border-2 border-sky-400/55 bg-gradient-to-r from-sky-950/90 via-slate-950/85 to-blue-950/90 flex items-center justify-between gap-3 text-[11px] font-bold text-sky-100 shadow-[0_0_20px_rgba(56,189,248,0.22)]';
+            modeBanner.innerHTML = `
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-12 h-12 rounded-2xl bg-sky-500/25 border border-sky-300/60 flex items-center justify-center text-2xl shrink-0">👥</div>
+                <div class="min-w-0">
+                  <div class="text-xs font-black text-sky-200">👥 1P vs 2P 対面対戦モード</div>
+                  <div class="text-[10px] text-sky-100/85 mt-0.5">手番交代ごとに覗き見防止カバーを表示して公平に対戦！</div>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-sky-400/25 border border-sky-300/50 text-sky-100 text-[10px] font-black shrink-0">2人用</span>`;
+          } else {
+            modeBanner.className = 'relative z-10 rounded-2xl p-3 border-2 border-amber-300/50 bg-gradient-to-r from-amber-950/85 via-black/60 to-emerald-950/85 flex items-center justify-between gap-3 text-[11px] font-bold text-amber-100 shadow-[0_0_20px_rgba(251,191,36,0.2)]';
+            modeBanner.innerHTML = `
+              <div class="flex items-center gap-3 min-w-0">
+                <svg class="w-12 h-12 shrink-0" viewBox="0 0 64 64">
+                  <rect x="14" y="16" width="36" height="30" rx="8" fill="#1e293b" stroke="#facc15" stroke-width="2.5"/>
+                  <circle cx="25" cy="30" r="4" fill="#38bdf8"/>
+                  <circle cx="39" cy="30" r="4" fill="#38bdf8"/>
+                  <line x1="32" y1="8" x2="32" y2="16" stroke="#facc15" stroke-width="2.5"/>
+                  <circle cx="32" cy="7" r="3" fill="#facc15"/>
+                  <rect x="24" y="38" width="16" height="3" rx="1.5" fill="#facc15"/>
+                </svg>
+                <div class="min-w-0">
+                  <div class="text-xs font-black text-amber-200">🤖 VS CPU バトルモード</div>
+                  <div class="text-[10px] text-amber-100/85 mt-0.5">ふつう・つよい・達人の3段階AIとじっくり真剣勝負！</div>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-amber-400/20 border border-amber-300/50 text-amber-200 text-[10px] font-black shrink-0">1人用</span>`;
+          }
+        }
+
+        // ② 対戦モード欄の周囲装飾イラスト（こいこい / はちはち で変化）
+        const modeSectionArt = $('mode-section-art');
+        if (modeSectionArt) {
+          modeSectionArt.innerHTML = isHachi
+            ? `<svg class="w-full h-full" viewBox="0 0 400 120" preserveAspectRatio="none">
+                <rect x="-6" y="10" width="46" height="70" rx="6" transform="rotate(-14 17 45)" fill="#991b1b" stroke="#facc15" stroke-width="2.2"/>
+                <rect x="360" y="16" width="46" height="70" rx="6" transform="rotate(14 383 51)" fill="#7f1d1d" stroke="#fb7185" stroke-width="2.2"/>
+                <circle cx="38" cy="96" r="18" fill="#facc15" opacity="0.55"/>
+                <circle cx="362" cy="24" r="12" fill="#fb7185" opacity="0.45"/>
+              </svg>`
+            : `<svg class="w-full h-full" viewBox="0 0 400 120" preserveAspectRatio="none">
+                <circle cx="28" cy="24" r="28" fill="#dc2626" opacity="0.72"/>
+                <circle cx="372" cy="86" r="24" fill="#f9a8d4" opacity="0.65"/>
+                <path d="M-10,120 L42,50 L86,120 Z" fill="#15803d" opacity="0.82"/>
+                <path d="M316,120 L368,42 L412,120 Z" fill="#166534" opacity="0.78"/>
+              </svg>`;
+        }
+
+        // ③ 対局設定欄の周囲装飾イラスト（対戦モードに応じて変化）
+        const detailSectionArt = $('detail-section-art');
+        if (detailSectionArt) {
+          detailSectionArt.innerHTML = isPass
+            ? `<svg class="w-full h-full" viewBox="0 0 400 140" preserveAspectRatio="none">
+                <rect x="-4" y="18" width="48" height="74" rx="6" transform="rotate(-12 20 55)" fill="#0284c7" opacity="0.75" stroke="#bae6fd" stroke-width="2.2"/>
+                <rect x="356" y="22" width="48" height="74" rx="6" transform="rotate(12 380 59)" fill="#2563eb" opacity="0.75" stroke="#bae6fd" stroke-width="2.2"/>
+                <circle cx="26" cy="112" r="14" fill="#38bdf8" opacity="0.45"/>
+              </svg>`
+            : `<svg class="w-full h-full" viewBox="0 0 400 140" preserveAspectRatio="none">
+                <circle cx="24" cy="110" r="34" fill="#78350f" fill-opacity="0.35" stroke="#facc15" stroke-width="3.5" stroke-dasharray="10 6" opacity="0.78"/>
+                <circle cx="376" cy="30" r="28" fill="#78350f" fill-opacity="0.3" stroke="#facc15" stroke-width="3" stroke-dasharray="8 6" opacity="0.72"/>
+              </svg>`;
+        }
+      }
+
+      const homeSelected = { rule: 'koikoi', mode: 'cpu' };
+
+      document.querySelectorAll('#rule-selector .opt-btn').forEach(btn => {
+        btn.onclick = () => {
+          const rule = btn.dataset.rule;
+          state.rule = rule;
+          homeSelected.rule = rule;
+          updateHomeExpansion();
+        };
+      });
+
+      document.querySelectorAll('#mode-selector .opt-btn').forEach(btn => {
+        btn.onclick = () => {
+          const mode = btn.dataset.mode;
+          state.mode = mode;
+          homeSelected.mode = mode;
+          updateHomeExpansion();
+        };
+      });
+
+      document.querySelectorAll('#rounds-selector .opt-btn').forEach(btn => {
+        btn.onclick = () => {
+          state.maxRounds = Number(btn.dataset.rounds);
+          document.querySelectorAll('#rounds-selector .opt-btn').forEach(b => {
+            b.className = 'opt-btn flex-1 py-2 rounded-xl text-xs font-black ' +
+              (b === btn ? 'bg-amber-400 text-slate-950 border border-amber-200' : 'bg-emerald-950/80 border border-emerald-400/30 text-emerald-100');
+          });
+        };
+      });
+
+      document.querySelectorAll('#diff-selector .opt-btn').forEach(btn => {
+        btn.onclick = () => {
+          state.difficulty = btn.dataset.diff;
+          document.querySelectorAll('#diff-selector .opt-btn').forEach(b => {
+            b.className = 'opt-btn flex-1 py-2 rounded-xl text-xs font-black ' +
+              (b === btn ? 'bg-amber-400 text-slate-950 border border-amber-200' : 'bg-emerald-950/80 border border-emerald-400/30 text-emerald-100');
+          });
+        };
+      });
+
+      $('tab-yaku-koikoi').onclick = () => {
+        $('yaku-panel-koikoi').classList.remove('hidden');
+        $('yaku-panel-hachi').classList.add('hidden');
+        $('tab-yaku-koikoi').className = 'flex-1 py-1.5 rounded-xl text-xs font-black bg-amber-400 text-slate-950 border border-amber-200';
+        $('tab-yaku-hachi').className = 'flex-1 py-1.5 rounded-xl text-xs font-black bg-emerald-950/80 text-emerald-100 border border-emerald-400/30';
+      };
+
+      $('tab-yaku-hachi').onclick = () => {
+        $('yaku-panel-hachi').classList.remove('hidden');
+        $('yaku-panel-koikoi').classList.add('hidden');
+        $('tab-yaku-hachi').className = 'flex-1 py-1.5 rounded-xl text-xs font-black bg-amber-400 text-slate-950 border border-amber-200';
+        $('tab-yaku-koikoi').className = 'flex-1 py-1.5 rounded-xl text-xs font-black bg-emerald-950/80 text-emerald-100 border border-emerald-400/30';
+      };
+
+      updateHomeExpansion();
+
+      // ロード画面演出を挟んでコールバックを実行
+      function showLoadingScreen(titleText, subText, onDone) {
+        const overlay = $('loading-overlay');
+        const bar = $('loading-bar');
+        const pct = $('loading-percent');
+        const titleEl = $('loading-title');
+        const subEl = $('loading-subtext');
+        if (!overlay || !bar) {
+          if (typeof onDone === 'function') onDone();
+          return;
+        }
+        const isHachi = state.rule === 'hachihachi';
+        const isPass = state.mode === 'passplay';
+        titleEl.textContent = titleText || (isHachi ? 'はちはち を準備中…' : 'こいこい を準備中…');
+        subEl.textContent = subText || (isPass ? '2人用の対局卓と札をシャッフルしています' : '札をシャッフルして場を整えています');
+        bar.className = 'h-full w-0 rounded-full transition-[width] duration-150 ease-out ' + (
+          isHachi
+            ? 'bg-gradient-to-r from-rose-500 via-amber-200 to-rose-400'
+            : isPass
+              ? 'bg-gradient-to-r from-sky-400 via-cyan-200 to-blue-500'
+              : 'bg-gradient-to-r from-amber-400 via-yellow-200 to-amber-500'
+        );
+        bar.style.width = '0%';
+        if (pct) pct.textContent = '0%';
+        overlay.classList.remove('hidden');
+
+        let progress = 0;
+        const steps = [
+          { at: 28, msg: '48枚の花札を切っています…' },
+          { at: 62, msg: '手札と場札を配る準備中…' },
+          { at: 88, msg: 'まもなく対局スタート！' }
+        ];
+        const timer = setInterval(() => {
+          progress = Math.min(100, progress + Math.floor(Math.random() * 16) + 12);
+          bar.style.width = `${progress}%`;
+          if (pct) pct.textContent = `${progress}%`;
+          const step = [...steps].reverse().find(s => progress >= s.at);
+          if (step && !subText) subEl.textContent = step.msg;
+          if (progress >= 100) {
+            clearInterval(timer);
+            setTimeout(() => {
+              overlay.classList.add('hidden');
+              if (typeof onDone === 'function') onDone();
+            }, 220);
+          }
+        }, 110);
+      }
+
+      $('btn-start').onclick = () => {
+        showLoadingScreen(null, null, () => {
+          state.round = 1;
+          state.scores = { player: 0, cpu: 0 };
+          state.oya = 'player';
+          $('home-screen').classList.add('hidden');
+          $('game-screen').classList.remove('hidden');
+          startRound();
+        });
+      };
+
+      $('btn-next-round').onclick = () => {
+        $('round-modal').classList.add('hidden');
+        if (state.round >= state.maxRounds) {
+          showFinalResult();
+        } else {
+          state.round += 1;
+          showLoadingScreen(`${state.round}月 を準備中…`, '新しい月の札をシャッフルしています', () => {
+            startRound();
+          });
+        }
+      };
+
+      $('btn-restart').onclick = () => {
+        $('final-modal').classList.add('hidden');
+        showLoadingScreen(null, 'もう一度、札をシャッフルしています', () => {
+          state.round = 1;
+          state.scores = { player: 0, cpu: 0 };
+          state.oya = 'player';
+          startRound();
+        });
+      };
+
+      $('btn-quit').onclick = () => {
+        $('game-screen').classList.add('hidden');
+        $('home-screen').classList.remove('hidden');
+      };
+
+      $('btn-sound').onclick = () => {
+        soundOn = !soundOn;
+        $('btn-sound').textContent = soundOn ? '🔊 音ON' : '🔇 音OFF';
+      };
+
+      $('btn-open-yaku').onclick = () => $('yaku-modal').classList.remove('hidden');
+      $('btn-open-yaku-home').onclick = () => $('rule-modal').classList.remove('hidden');
+      if ($('btn-open-yaku-list-home')) $('btn-open-yaku-list-home').onclick = () => $('yaku-modal').classList.remove('hidden');
+      if ($('btn-open-rule')) $('btn-open-rule').onclick = () => $('rule-modal').classList.remove('hidden');
+      if ($('btn-close-rule')) $('btn-close-rule').onclick = () => $('rule-modal').classList.add('hidden');
+      $('btn-close-yaku').onclick = () => $('yaku-modal').classList.add('hidden');
+
+      if ($('tab-rule-koikoi')) {
+        $('tab-rule-koikoi').onclick = () => {
+          $('rule-panel-koikoi').classList.remove('hidden');
+          $('rule-panel-hachi').classList.add('hidden');
+          $('tab-rule-koikoi').className = 'flex-1 py-1.5 rounded-xl text-xs font-black bg-amber-400 text-slate-950 border border-amber-200';
+          $('tab-rule-hachi').className = 'flex-1 py-1.5 rounded-xl text-xs font-black bg-emerald-950/80 text-emerald-100 border border-emerald-400/30';
+        };
+      }
+      if ($('tab-rule-hachi')) {
+        $('tab-rule-hachi').onclick = () => {
+          $('rule-panel-hachi').classList.remove('hidden');
+          $('rule-panel-koikoi').classList.add('hidden');
+          $('tab-rule-hachi').className = 'flex-1 py-1.5 rounded-xl text-xs font-black bg-amber-400 text-slate-950 border border-amber-200';
+          $('tab-rule-koikoi').className = 'flex-1 py-1.5 rounded-xl text-xs font-black bg-emerald-950/80 text-emerald-100 border border-emerald-400/30';
+        };
+      }
+
+      // ============================================================
+      // 8. オンライン対戦（PeerJS ルーム特別モーダル & ルール同期）
+      // ============================================================
+      const online = {
+        peer: null,
+        conn: null,
+        isHost: false,
+        roomId: '',
+        hostName: 'ホスト',
+        guestName: ''
+      };
+
+      function genShortRoomId() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let code = '';
+        for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+        return `HF-${code}`;
+      }
+
+      function renderOnlineRoomModal() {
+        const modal = $('online-room-modal');
+        if (!modal) return;
+        $('online-room-id-display').textContent = online.roomId || 'HF-XXXX';
+        $('online-room-role-badge').textContent = online.isHost ? 'ホスト (部屋主)' : 'ゲスト (参加中)';
+        $('online-room-role-badge').className = online.isHost
+          ? 'px-2.5 py-1 rounded-full bg-amber-400/25 border border-amber-300/60 text-amber-100 text-[10px] font-black shrink-0'
+          : 'px-2.5 py-1 rounded-full bg-sky-400/25 border border-sky-300/60 text-sky-100 text-[10px] font-black shrink-0';
+        $('online-slot-host').textContent = online.hostName || 'ホスト';
+        $('online-slot-guest').textContent = online.guestName || '入室待ち…';
+        $('online-rules-lock-hint').textContent = online.isHost ? '変更するとゲストへ自動同期されます' : '🔒 ホストがルールを設定中です';
+        $('btn-online-start').classList.toggle('hidden', !online.isHost);
+
+        document.querySelectorAll('.room-rule-btn').forEach(btn => {
+          const active = btn.dataset.roomRule === state.rule;
+          btn.disabled = !online.isHost;
+          btn.className = 'room-rule-btn py-2 rounded-xl text-xs font-black ' + (
+            active
+              ? 'bg-amber-400 text-slate-950 border border-amber-200'
+              : 'bg-emerald-950/80 text-emerald-100 border border-emerald-400/30'
+          ) + (online.isHost ? '' : ' opacity-60 cursor-not-allowed');
+        });
+        document.querySelectorAll('.room-round-btn').forEach(btn => {
+          const active = Number(btn.dataset.roomRounds) === state.maxRounds;
+          btn.disabled = !online.isHost;
+          btn.className = 'room-round-btn py-2 rounded-xl text-[11px] font-black ' + (
+            active
+              ? 'bg-amber-400 text-slate-950 border border-amber-200'
+              : 'bg-emerald-950/80 text-emerald-100 border border-emerald-400/30'
+          ) + (online.isHost ? '' : ' opacity-60 cursor-not-allowed');
+        });
+      }
+
+      function sendOnline(msg) {
+        if (online.conn && online.conn.open) {
+          try { online.conn.send(msg); } catch (_) {}
+        } else if (online.bc) {
+          try { online.bc.postMessage({ roomId: online.roomId, ...msg }); } catch (_) {}
+        }
+      }
+
+      function handleOnlineData(data) {
+        if (!data || !data.type) return;
+        if (data.type === 'JOIN_REQUEST' && online.isHost) {
+          online.guestName = data.name || 'ゲスト';
+          renderOnlineRoomModal();
+          syncRoomToPeer();
+        } else if (data.type === 'ROOM_SYNC') {
+          state.rule = data.rule || state.rule;
+          state.maxRounds = Number(data.maxRounds) || state.maxRounds;
+          online.hostName = data.hostName || online.hostName;
+          online.guestName = data.guestName || online.guestName;
+          homeSelected.rule = state.rule;
+          updateHomeExpansion();
+          renderOnlineRoomModal();
+        } else if (data.type === 'SET_NAME') {
+          if (online.isHost) online.guestName = data.name || 'ゲスト';
+          else online.hostName = data.name || 'ホスト';
+          renderOnlineRoomModal();
+          if (online.isHost) syncRoomToPeer();
+        } else if (data.type === 'START_MATCH') {
+          state.rule = data.rule || state.rule;
+          state.maxRounds = Number(data.maxRounds) || state.maxRounds;
+          $('online-room-modal').classList.add('hidden');
+          showLoadingScreen(null, 'オンライン対局を準備しています…', () => {
+            state.round = 1;
+            state.scores = { player: 0, cpu: 0 };
+            state.oya = 'player';
+            $('home-screen').classList.add('hidden');
+            $('game-screen').classList.remove('hidden');
+            startRound();
+          });
+        }
+      }
+
+      function openLocalChannel(roomId) {
+        if (online.bc) {
+          try { online.bc.close(); } catch (_) {}
+        }
+        if (typeof BroadcastChannel === 'undefined') return null;
+        const bc = new BroadcastChannel(`hanafuda-room-${roomId}`);
+        bc.onmessage = ev => {
+          const data = ev.data;
+          if (!data || data.roomId !== online.roomId) return;
+          handleOnlineData(data);
+        };
+        online.bc = bc;
+        return bc;
+      }
+
+      function canUsePeerInThisEnv() {
+        if (typeof Peer === 'undefined') return false;
+        const h = location.hostname || '';
+        // Canvas / iframe サンドボックスでは外部 WebSocket が禁止されるためローカルチャンネルを使用
+        if (window.top !== window.self || !h || h === 'localhost' || h === '127.0.0.1') {
+          return false;
+        }
+        return true;
+      }
+
+      function syncRoomToPeer() {
+        sendOnline({
+          type: 'ROOM_SYNC',
+          rule: state.rule,
+          maxRounds: state.maxRounds,
+          hostName: online.hostName,
+          guestName: online.guestName
+        });
+      }
+
+      function bindRoomConn(conn) {
+        online.conn = conn;
+        conn.on('data', data => handleOnlineData(data));
+        conn.on('close', () => {
+          if (online.isHost) online.guestName = '';
+          renderOnlineRoomModal();
+          showToast('相手の接続が切れました', 2200);
+        });
+      }
+
+      if ($('btn-online-create')) {
+        $('btn-online-create').onclick = () => {
+          if (online.peer) { try { online.peer.destroy(); } catch (_) {} online.peer = null; }
+          online.isHost = true;
+          online.roomId = genShortRoomId();
+          online.hostName = ($('online-my-name')?.value || 'ホスト').trim() || 'ホスト';
+          online.guestName = '';
+          $('online-room-modal').classList.remove('hidden');
+          renderOnlineRoomModal();
+          openLocalChannel(online.roomId);
+
+          if (!canUsePeerInThisEnv()) {
+            showToast(`部屋を作成しました：${online.roomId}（プレビュー内モード）`, 2200);
+            return;
+          }
+
+          try {
+            const peer = new Peer(online.roomId);
+            online.peer = peer;
+            peer.on('open', () => {
+              showToast(`部屋を作成しました：${online.roomId}`, 1800);
+            });
+            peer.on('connection', conn => {
+              bindRoomConn(conn);
+              conn.on('open', () => {
+                online.guestName = 'ゲスト';
+                renderOnlineRoomModal();
+                syncRoomToPeer();
+              });
+            });
+            peer.on('error', () => showToast('通信モードをプレビュー内に切り替えました'));
+          } catch (_) {
+            showToast(`部屋を作成しました：${online.roomId}（プレビュー内モード）`, 2200);
+          }
+        };
+      }
+
+      if ($('btn-online-join')) {
+        $('btn-online-join').onclick = () => {
+          const rawId = ($('online-join-id')?.value || '').trim().toUpperCase();
+          if (!rawId) {
+            showToast('接続IDを入力してください');
+            return;
+          }
+          if (online.peer) { try { online.peer.destroy(); } catch (_) {} online.peer = null; }
+          online.isHost = false;
+          online.roomId = rawId;
+          online.guestName = ($('online-my-name')?.value || 'ゲスト').trim() || 'ゲスト';
+          openLocalChannel(rawId);
+
+          if (!canUsePeerInThisEnv()) {
+            $('online-room-modal').classList.remove('hidden');
+            renderOnlineRoomModal();
+            sendOnline({ type: 'JOIN_REQUEST', name: online.guestName });
+            showToast(`部屋「${rawId}」へ入室しました（プレビュー内モード）`, 2000);
+            return;
+          }
+
+          try {
+            const peer = new Peer();
+            online.peer = peer;
+            peer.on('open', () => {
+              const conn = peer.connect(rawId);
+              bindRoomConn(conn);
+              conn.on('open', () => {
+                $('online-room-modal').classList.remove('hidden');
+                renderOnlineRoomModal();
+                sendOnline({ type: 'SET_NAME', name: online.guestName });
+              });
+            });
+            peer.on('error', () => showToast('部屋に接続できませんでした'));
+          } catch (_) {
+            $('online-room-modal').classList.remove('hidden');
+            renderOnlineRoomModal();
+            sendOnline({ type: 'JOIN_REQUEST', name: online.guestName });
+          }
+        };
+      }
+
+      if ($('btn-online-join')) {
+        $('btn-online-join').onclick = () => {
+          const rawId = ($('online-join-id')?.value || '').trim().toUpperCase();
+          if (!rawId) {
+            showToast('接続IDを入力してください');
+            return;
+          }
+          if (typeof Peer === 'undefined') {
+            showToast('通信ライブラリを読み込み中です');
+            return;
+          }
+          if (online.peer) { try { online.peer.destroy(); } catch (_) {} }
+          online.isHost = false;
+          online.roomId = rawId;
+          online.guestName = ($('online-my-name')?.value || 'ゲスト').trim() || 'ゲスト';
+          const peer = new Peer();
+          online.peer = peer;
+          peer.on('open', () => {
+            const conn = peer.connect(rawId);
+            bindRoomConn(conn);
+            conn.on('open', () => {
+              $('online-room-modal').classList.remove('hidden');
+              renderOnlineRoomModal();
+              sendOnline({ type: 'SET_NAME', name: online.guestName });
+            });
+          });
+          peer.on('error', () => showToast('部屋に接続できませんでした'));
+        };
+      }
+
+      if ($('btn-online-copy-id')) {
+        $('btn-online-copy-id').onclick = () => {
+          const id = online.roomId || '';
+          if (!id) return;
+          const ta = document.createElement('textarea');
+          ta.value = id;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); showToast(`ID「${id}」をコピーしました`); } catch (_) {}
+          ta.remove();
+        };
+      }
+
+      if ($('btn-online-save-name')) {
+        $('btn-online-save-name').onclick = () => {
+          const nm = ($('online-my-name')?.value || '').trim() || (online.isHost ? 'ホスト' : 'ゲスト');
+          if (online.isHost) {
+            online.hostName = nm;
+            syncRoomToPeer();
+          } else {
+            online.guestName = nm;
+            sendOnline({ type: 'SET_NAME', name: nm });
+          }
+          renderOnlineRoomModal();
+          showToast('名前を変更しました');
+        };
+      }
+
+      document.querySelectorAll('.room-rule-btn').forEach(btn => {
+        btn.onclick = () => {
+          if (!online.isHost) return;
+          state.rule = btn.dataset.roomRule;
+          homeSelected.rule = state.rule;
+          updateHomeExpansion();
+          renderOnlineRoomModal();
+          syncRoomToPeer();
+        };
+      });
+
+      document.querySelectorAll('.room-round-btn').forEach(btn => {
+        btn.onclick = () => {
+          if (!online.isHost) return;
+          state.maxRounds = Number(btn.dataset.roomRounds);
+          renderOnlineRoomModal();
+          syncRoomToPeer();
+        };
+      });
+
+      if ($('btn-online-leave')) {
+        $('btn-online-leave').onclick = () => {
+          if (online.peer) { try { online.peer.destroy(); } catch (_) {} }
+          if (online.bc) { try { online.bc.close(); } catch (_) {} }
+          online.peer = null;
+          online.bc = null;
+          online.conn = null;
+          online.guestName = '';
+          $('online-room-modal').classList.add('hidden');
+        };
+      }
+
+      if ($('btn-online-start')) {
+        $('btn-online-start').onclick = () => {
+          if (!online.isHost) return;
+          sendOnline({ type: 'START_MATCH', rule: state.rule, maxRounds: state.maxRounds });
+          $('online-room-modal').classList.add('hidden');
+          showLoadingScreen(null, 'オンライン対局を準備しています…', () => {
+            state.round = 1;
+            state.scores = { player: 0, cpu: 0 };
+            state.oya = 'player';
+            $('home-screen').classList.add('hidden');
+            $('game-screen').classList.remove('hidden');
+            startRound();
+          });
+        };
+      }
+    })();
+  </script>
+</body>
+</html>
